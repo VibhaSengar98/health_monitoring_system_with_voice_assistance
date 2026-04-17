@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/><meta name="viewport" content="width=device-width,initial-scale=1.0"/>
+  <title>HealthGuard — Prescriptions</title>
+  <link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;700;800&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+  <style>
+    :root{--bg:#050d1a;--surface:#0b1628;--card:#0f1e35;--border:#1a2d4a;--accent:#00d4ff;--accent2:#00ff9d;--danger:#ff4757;--warn:#ffa502;--text:#e8f4f8;--muted:#5a7a94;}
+    *{margin:0;padding:0;box-sizing:border-box;}
+    body{font-family:'DM Sans',sans-serif;background:var(--bg);color:var(--text);min-height:100vh;display:flex;}
+    body::before{content:'';position:fixed;inset:0;background-image:linear-gradient(rgba(0,212,255,0.03) 1px,transparent 1px),linear-gradient(90deg,rgba(0,212,255,0.03) 1px,transparent 1px);background-size:60px 60px;pointer-events:none;}
+    .sidebar{position:fixed;left:0;top:0;bottom:0;width:240px;background:var(--surface);border-right:1px solid var(--border);display:flex;flex-direction:column;z-index:100;padding:28px 16px;}
+    .sidebar-logo{display:flex;align-items:center;gap:12px;padding:0 8pAx;margin-bottom:36px;}
+    .sidebar-logo .icon{width:42px;height:42px;background:linear-gradient(135deg,var(--accent),var(--accent2));border-radius:12px;display:flex;align-items:center;justify-content:center;font-size:20px;}
+    .sidebar-logo .name{font-family:'Syne',sans-serif;font-weight:800;font-size:18px;background:linear-gradient(135deg,var(--accent),var(--accent2));-webkit-background-clip:text;-webkit-text-fill-color:transparent;}
+    .nav-item{display:flex;align-items:center;gap:12px;padding:12px 14px;border-radius:12px;cursor:pointer;color:var(--muted);font-size:14px;font-weight:500;transition:all .2s;text-decoration:none;border:none;background:none;width:100%;}
+    .nav-item:hover{background:rgba(0,212,255,0.08);color:var(--text);}
+    .nav-item.active{background:rgba(0,212,255,0.12);color:var(--accent);border:1px solid rgba(0,212,255,0.2);}
+    .nav-group-label{font-size:10px;letter-spacing:2px;color:var(--muted);text-transform:uppercase;padding:0 8px;margin-bottom:8px;margin-top:20px;}
+    .sidebar-bottom{margin-top:auto;}
+    .user-card{background:var(--card);border:1px solid var(--border);border-radius:14px;padding:14px;display:flex;align-items:center;gap:12px;}
+    .avatar{width:38px;height:38px;border-radius:50%;background:linear-gradient(135deg,var(--accent),var(--accent2));display:flex;align-items:center;justify-content:center;font-weight:700;color:#000;font-size:15px;flex-shrink:0;}
+    .main{margin-left:240px;flex:1;padding:32px;position:relative;z-index:1;}
+    .topbar{display:flex;align-items:center;justify-content:space-between;margin-bottom:32px;}
+    .topbar h1{font-family:'Syne',sans-serif;font-size:26px;font-weight:800;}
+    .presc-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(340px,1fr));gap:20px;}
+    .presc-card{background:var(--card);border:1px solid var(--border);border-radius:20px;padding:24px;position:relative;overflow:hidden;}
+    .presc-card::before{content:'💊';position:absolute;right:20px;top:20px;font-size:32px;opacity:.2;}
+    .presc-date{font-size:11px;color:var(--muted);letter-spacing:1px;text-transform:uppercase;margin-bottom:8px;}
+    .presc-title{font-family:'Syne',sans-serif;font-size:18px;font-weight:700;margin-bottom:4px;}
+    .presc-type{display:inline-block;font-size:11px;font-weight:700;padding:3px 12px;border-radius:50px;margin-bottom:20px;}
+    .pt-mild{background:rgba(255,165,2,0.1);color:var(--warn);}
+    .pt-serious{background:rgba(255,71,87,0.1);color:var(--danger);}
+    .day-section{margin-bottom:16px;}
+    .day-label{font-size:12px;font-weight:700;color:var(--accent);margin-bottom:8px;letter-spacing:1px;}
+    .med-item{display:flex;align-items:flex-start;gap:10px;font-size:13px;margin-bottom:6px;color:var(--muted);}
+    .med-dot{width:6px;height:6px;border-radius:50%;background:var(--accent2);flex-shrink:0;margin-top:5px;}
+    .empty-state{text-align:center;padding:80px;color:var(--muted);grid-column:1/-1;}
+    .empty-state .eicon{font-size:48px;margin-bottom:16px;}
+    .go-btn{display:inline-block;margin-top:16px;padding:12px 24px;border-radius:12px;background:linear-gradient(135deg,var(--accent),var(--accent2));color:#000;font-weight:700;text-decoration:none;font-size:14px;}
+  </style>
+</head>
+<body>
+<aside class="sidebar">
+  <div class="sidebar-logo"><div class="icon">🫀</div><div class="name">healthGuard</div></div>
+  <div class="nav-group-label">Main</div>
+  <a class="nav-item" href="Dashboard.html"><span>📊</span> Dashboard</a>
+  <a class="nav-item" href="healthGuard.html"><span>💓</span> healths Monitor</a>
+  <a class="nav-item" href="history.html"><span>📈</span> Health History</a>
+  <a class="nav-item" href="Doctor.html"><span>🤖</span> Doctor</a>
+  <div class="nav-group-label">Care</div>
+  <a class="nav-item active" href="prescription.html"><span>💊</span> Prescriptions</a>
+  <a class="nav-item" href="profile.html"><span>👤</span> My Profile</a>
+  <div class="sidebar-bottom">
+    <div class="user-card">
+      <div class="avatar" id="avatarInitial">D</div>
+      <div><div style="font-size:13px;font-weight:600;" id="sidebarName">Demo User</div><div style="font-size:11px;color:var(--accent2);">● Online</div></div>
+    </div>
+  </div>
+</aside>
+
+<main class="main">
+  <div class="topbar">
+    <h1>💊 Care Plans & Prescriptions</h1>
+  </div>
+  <div class="presc-grid" id="prescGrid"></div>
+</main>
+
+<script>
+  const session = JSON.parse(localStorage.getItem('vg_session')||'null');
+  if(!session){window.location.href='../index.html';}
+  document.getElementById('sidebarName').textContent=session?.firstName+' '+session?.lastName;
+  document.getElementById('avatarInitial').textContent=(session?.firstName||'D')[0].toUpperCase();
+
+  const grid = document.getElementById('prescGrid');
+  const history = JSON.parse(localStorage.getItem('vg_prescriptions')||'[]');
+
+  if(history.length===0){
+    grid.innerHTML=`<div class="empty-state"><div class="eicon">💊</div><p>No prescriptions yet.</p><p style="font-size:12px;margin-top:8px;">Prescriptions are automatically generated when your healths show concerns.</p><a href="dashboard.html" class="go-btn">→ Go to Dashboard</a></div>`;
+  } else {
+    grid.innerHTML = history.map(p=>{
+      const typeClass = p.type==='serious'?'pt-serious':'pt-mild';
+      const typeLabel = p.type==='serious'?'Serious Condition':'Mild Condition';
+      return `
+        <div class="presc-card">
+          <div class="presc-date">${p.date}</div>
+          <div class="presc-title">3-Day Care Plan</div>
+          <div class="presc-type ${typeClass}">${typeLabel}</div>
+          ${p.data.map(d=>`
+            <div class="day-section">
+              <div class="day-label">${d.day}</div>
+              ${d.items.map(item=>`<div class="med-item"><div class="med-dot"></div><span>${item}</span></div>`).join('')}
+            </div>
+          `).join('<hr style="border:none;border-top:1px solid var(--border);margin:12px 0;">')}
+        </div>`;
+    }).join('');
+  }
+</script>
+</body>
+</html>

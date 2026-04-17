@@ -1,0 +1,561 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/><meta name="viewport" content="width=device-width,initial-scale=1.0"/>
+  <title>HealthGuard —  Doctor</title>
+  <link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;700;800&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+  <style>
+    :root{--bg:#050d1a;--surface:#0b1628;--card:#0f1e35;--border:#1a2d4a;--accent:#00d4ff;--accent2:#00ff9d;--danger:#ff4757;--warn:#ffa502;--text:#e8f4f8;--muted:#5a7a94;}
+    *{margin:0;padding:0;box-sizing:border-box;}
+    body{font-family:'DM Sans',sans-serif;background:var(--bg);color:var(--text);height:100vh;display:flex;overflow:hidden;}
+    body::before{content:'';position:fixed;inset:0;background-image:linear-gradient(rgba(0,212,255,0.03) 1px,transparent 1px),linear-gradient(90deg,rgba(0,212,255,0.03) 1px,transparent 1px);background-size:60px 60px;pointer-events:none;}
+    .sidebar{position:fixed;left:0;top:0;bottom:0;width:240px;background:var(--surface);border-right:1px solid var(--border);display:flex;flex-direction:column;z-index:100;padding:28px 16px;}
+    .sidebar-logo{display:flex;align-items:center;gap:12px;padding:0 8px;margin-bottom:36px;}
+    .sidebar-logo .icon{width:42px;height:42px;background:linear-gradient(135deg,var(--accent),var(--accent2));border-radius:12px;display:flex;align-items:center;justify-content:center;font-size:20px;}
+    .sidebar-logo .name{font-family:'Syne',sans-serif;font-weight:800;font-size:18px;background:linear-gradient(135deg,var(--accent),var(--accent2));-webkit-background-clip:text;-webkit-text-fill-color:transparent;}
+    .nav-item{display:flex;align-items:center;gap:12px;padding:12px 14px;border-radius:12px;cursor:pointer;color:var(--muted);font-size:14px;font-weight:500;transition:all .2s;text-decoration:none;border:none;background:none;width:100%;}
+    .nav-item:hover{background:rgba(0,212,255,0.08);color:var(--text);}
+    .nav-item.active{background:rgba(0,212,255,0.12);color:var(--accent);border:1px solid rgba(0,212,255,0.2);}
+    .nav-group-label{font-size:10px;letter-spacing:2px;color:var(--muted);text-transform:uppercase;padding:0 8px;margin-bottom:8px;margin-top:20px;}
+    .sidebar-bottom{margin-top:auto;}
+    .user-card{background:var(--card);border:1px solid var(--border);border-radius:14px;padding:14px;display:flex;align-items:center;gap:12px;}
+    .avatar{width:38px;height:38px;border-radius:50%;background:linear-gradient(135deg,var(--accent),var(--accent2));display:flex;align-items:center;justify-content:center;font-weight:700;color:#000;font-size:15px;flex-shrink:0;}
+    .main{margin-left:240px;flex:1;display:flex;flex-direction:column;height:100vh;position:relative;z-index:1;overflow:hidden;}
+    .topbar{padding:16px 32px;border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;background:rgba(5,13,26,0.95);backdrop-filter:blur(20px);flex-shrink:0;}
+    .topbar h1{font-family:'Syne',sans-serif;font-size:20px;font-weight:700;}
+    .ai-dot{width:8px;height:8px;border-radius:50%;background:var(--accent2);animation:pulsedot 2s infinite;display:inline-block;margin-right:6px;}
+    @keyframes pulsedot{0%,100%{opacity:1}50%{opacity:.4}}
+    .age-badge{padding:5px 14px;border-radius:50px;font-size:12px;font-weight:700;border:1px solid;}
+    .age-child{background:rgba(0,212,255,0.1);color:var(--accent);border-color:rgba(0,212,255,0.3);}
+    .age-adult{background:rgba(0,255,157,0.1);color:var(--accent2);border-color:rgba(0,255,157,0.3);}
+    .age-senior{background:rgba(255,165,2,0.1);color:var(--warn);border-color:rgba(255,165,2,0.3);}
+    .chat-area{flex:1;overflow-y:auto;padding:20px 32px;display:flex;flex-direction:column;gap:14px;}
+    .chat-area::-webkit-scrollbar{width:4px;}
+    .chat-area::-webkit-scrollbar-thumb{background:var(--border);border-radius:4px;}
+    .msg-row{display:flex;gap:12px;align-items:flex-start;}
+    .msg-row.user{flex-direction:row-reverse;}
+    .msg-avatar{width:36px;height:36px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:18px;flex-shrink:0;}
+    .msg-avatar.ai-av{background:linear-gradient(135deg,var(--accent),var(--accent2));}
+    .msg-avatar.user-av{background:linear-gradient(135deg,#a29bfe,#6c5ce7);color:#fff;font-size:14px;font-weight:700;}
+    .bubble{max-width:70%;padding:14px 18px;border-radius:18px;font-size:14px;line-height:1.65;}
+    .bubble.ai{background:var(--card);border:1px solid var(--border);border-top-left-radius:4px;}
+    .bubble.user{background:linear-gradient(135deg,var(--accent),var(--accent2));color:#000;border-top-right-radius:4px;font-weight:500;}
+    .bubble.typing{display:flex;gap:6px;align-items:center;padding:16px 20px;}
+    .typing-dot{width:8px;height:8px;border-radius:50%;background:var(--muted);animation:typeDot 1.4s infinite;}
+    .typing-dot:nth-child(2){animation-delay:.2s;}.typing-dot:nth-child(3){animation-delay:.4s;}
+    @keyframes typeDot{0%,80%,100%{transform:scale(1);opacity:.5}40%{transform:scale(1.3);opacity:1}}
+    .msg-time{font-size:10px;color:var(--muted);margin-top:4px;}
+    .msg-row.user .msg-time{text-align:right;}
+    .quick-chips{padding:0 32px 12px;display:flex;gap:8px;flex-wrap:wrap;flex-shrink:0;}
+    .chip{padding:8px 14px;border-radius:50px;border:1px solid var(--border);background:var(--card);color:var(--muted);font-size:12px;cursor:pointer;transition:all .2s;white-space:nowrap;}
+    .chip:hover{border-color:var(--accent);color:var(--accent);background:rgba(0,212,255,0.08);}
+    .input-bar{padding:12px 32px 20px;border-top:1px solid var(--border);background:rgba(5,13,26,0.95);flex-shrink:0;}
+    .voice-status{font-size:12px;color:var(--muted);margin-bottom:8px;min-height:18px;transition:all .3s;}
+    .voice-status.listening{color:var(--danger);font-weight:600;}
+    .voice-status.heard{color:var(--accent2);}
+    .input-row{display:flex;gap:10px;align-items:center;}
+    .msg-input{flex:1;background:var(--surface);border:1px solid var(--border);border-radius:16px;padding:14px 20px;color:var(--text);font-family:'DM Sans',sans-serif;font-size:14px;outline:none;height:52px;}
+    .msg-input:focus{border-color:var(--accent);}
+    .ib-btn{width:48px;height:48px;border-radius:14px;border:none;cursor:pointer;display:flex;align-items:center;justify-content:center;font-size:20px;transition:all .2s;flex-shrink:0;}
+    .ib-send{background:linear-gradient(135deg,var(--accent),var(--accent2));color:#000;}
+    .ib-send:hover{transform:scale(1.05);}
+    .ib-mic{background:var(--surface);border:1px solid var(--border);color:var(--accent);}
+    .ib-mic.listening{background:rgba(255,71,87,0.15);border-color:var(--danger);color:var(--danger);animation:micPulse 1s infinite;}
+    @keyframes micPulse{0%,100%{box-shadow:0 0 0 0 rgba(255,71,87,0.4)}50%{box-shadow:0 0 0 8px rgba(255,71,87,0)}}
+    .med-card{background:rgba(0,212,255,0.05);border:1px solid rgba(0,212,255,0.2);border-radius:12px;padding:12px 16px;margin-top:10px;font-size:13px;}
+    .med-card h4{color:var(--accent);margin-bottom:8px;font-size:13px;}
+    .med-item{display:flex;align-items:flex-start;gap:8px;margin-bottom:5px;color:var(--text);}
+    .med-item::before{content:'💊';font-size:12px;flex-shrink:0;margin-top:1px;}
+  </style>
+</head>
+<body>
+<aside class="sidebar">
+  <div class="sidebar-logo"><div class="icon">🫀</div><div class="name">HealthGuard</div></div>
+  <div class="nav-group-label">Main</div>
+  <a class="nav-item" href="Dashboard2.html"><span>📊</span> Dashboard</a>
+  <a class="nav-item" href="HealthGuard1.html"><span>💓</span> Health Monitor</a>
+  <a class="nav-item" href="History1.html"><span>📈</span> Health History</a>
+  <a class="nav-item" href="prescription.html"><span>💊</span> Prescriptions</a>
+  <a class="nav-item" href="Profile.html"><span>👤</span> My Profile</a>
+  <a class="nav-item" href="login1.html"></a>
+  <a class="nav-item active" href="Doctor1.html"><span>🤖</span> Doctor</a>
+  <div class="nav-group-label">Care</div>
+  <a class="nav-item" href="#" onclick="window.history.back()"><span>💊</span> Prescriptions</a>
+  <div class="sidebar-bottom">
+    <div class="user-card">
+      <div class="avatar" id="avatarInitial">D</div>
+      <div><div style="font-size:13px;font-weight:600;" id="sidebarName">Demo User</div><div style="font-size:11px;color:var(--accent2);">● Online</div></div>
+    </div>
+  </div>
+</aside>
+
+<div class="main">
+  <div class="topbar">
+    <div>
+      <h1>🤖  Health Doctor</h1>
+      <div style="font-size:12px;color:var(--muted);margin-top:2px;">Powered by Health Department• Always consult a real doctor for serious issues</div>
+    </div>
+    <div style="display:flex;align-items:center;gap:10px;">
+      <span class="age-badge" id="ageBadge">Loading…</span>
+      <span style="font-size:13px;"><span class="ai-dot"></span><span style="color:var(--accent2);">Online</span></span>
+    </div>
+  </div>
+
+  <div class="chat-area" id="chatArea"></div>
+
+  <div class="quick-chips">
+    <div class="chip" onclick="quickAsk('I have fever. What medicines should I take?')">🤒 Fever & Medicines</div>
+    <div class="chip" onclick="quickAsk('I have headache and cold. What should I do?')">🤕 Headache & Cold</div>
+    <div class="chip" onclick="quickAsk('Give me diet tips for better health')">🥗 Diet Tips</div>
+    <div class="chip" onclick="quickAsk('What are my current vitals telling you?')">📊 Analyze Vitals</div>
+    <div class="chip" onclick="quickAsk('I have stomach pain and vomiting')">🤢 Stomach Issues</div>
+    <div class="chip" onclick="quickAsk('I have cough and sore throat')">😷 Cough & Throat</div>
+    <div class="chip" onclick="quickAsk('When should I see a doctor in person?')">🏥 When to See Doctor</div>
+    <div class="chip" onclick="quickAsk('What are normal blood pressure ranges?')">🩸 BP Info</div>
+  </div>
+
+  <div class="input-bar">
+    <div class="voice-status" id="voiceStatus">🎙️ Click the mic button and speak your symptoms</div>
+    <div class="input-row">
+      <button class="ib-btn ib-mic" id="micBtn" onclick="toggleMic()">🎙️</button>
+      <input class="msg-input" id="msgInput" placeholder="Ask Dr. HealthGuard anything about your health…" onkeydown="if(event.key==='Enter'&&!event.shiftKey){event.preventDefault();sendMsg();}"/>
+      <button class="ib-btn ib-send" onclick="sendMsg()">➤</button>
+    </div>
+  </div>
+</div>
+
+<script>
+  const session = JSON.parse(localStorage.getItem('vg_session')||'null');
+  if(!session){window.location.href='login.html';}
+  document.getElementById('sidebarName').textContent=(session?.firstName||'')+' '+(session?.lastName||'');
+  document.getElementById('avatarInitial').textContent=(session?.firstName||'D')[0].toUpperCase();
+
+  const userAge = parseInt(session?.age||25);
+  let ageGroup = '';
+  const ageBadge = document.getElementById('ageBadge');
+  if(userAge>=4&&userAge<=10){
+    ageGroup='child'; ageBadge.textContent='👶 Child (4–10 yrs)'; ageBadge.className='age-badge age-child';
+  } else if(userAge>=12&&userAge<=45){
+    ageGroup='adult'; ageBadge.textContent='🧑 Adult (12–45 yrs)'; ageBadge.className='age-badge age-adult';
+  } else {
+    ageGroup='senior'; ageBadge.textContent='👴 Senior (45+ yrs)'; ageBadge.className='age-badge age-senior';
+  }
+
+  // ── AGE-BASED MEDICINE DATABASE ───────────────────────────────────────────
+  const MEDICINE_DB = {
+    fever: {
+      child: [
+        {name:'Paracetamol (Calpol) Syrup 250mg/5ml', dose:'10–15 mg/kg every 4–6 hrs', note:'Max 4 doses/day. Use weight-based dosing.'},
+        {name:'Ibuprofen Syrup (for 6+ months)', dose:'5–10 mg/kg every 6–8 hrs with food', note:'Not for dehydrated children. Alternate with paracetamol if needed.'},
+        {name:'Tepid Sponge Bath', dose:'Lukewarm water on forehead & armpits', note:'Safe home remedy for temp above 38°C.'},
+      ],
+      adult: [
+        {name:'Paracetamol 500mg tablet', dose:'1–2 tablets every 4–6 hrs (max 4g/day)', note:'Take with water. Avoid alcohol.'},
+        {name:'Ibuprofen 400mg tablet', dose:'1 tablet every 6–8 hrs after food', note:'Avoid if you have gastric issues or kidney problems.'},
+        {name:'Naproxen 250mg', dose:'1 tablet twice daily after food', note:'Better for body ache with fever.'},
+        {name:'Cold water compress', dose:'On forehead, neck, and wrists', note:'Very effective to bring down fever quickly.'},
+      ],
+      senior: [
+        {name:'Paracetamol 500mg tablet (preferred)', dose:'1 tablet every 6–8 hrs (avoid 4g/day limit)', note:'Safer than NSAIDs for seniors. Monitor liver function.'},
+        {name:'Avoid Ibuprofen', dose:'—', note:'High risk of kidney damage and GI bleeding in 45+ patients. Use only if doctor prescribed.'},
+        {name:'Electrolyte solution (ORS)', dose:'1 sachet in 1L water — sip throughout day', note:'Crucial to prevent dehydration during fever.'},
+      ]
+    },
+    cold: {
+      child: [
+        {name:'Saline Nasal Drops', dose:'2–3 drops each nostril, 3x daily', note:'Safe, no side effects. Clears nasal blockage.'},
+        {name:'Honey + Warm Water (age 2+)', dose:'1 tsp honey in warm water, twice daily', note:'Natural cough suppressant. NOT for under 1 year.'},
+        {name:'Steam Inhalation (supervised)', dose:'5 mins, 2x daily', note:'Always supervise children. Keep safe distance from hot water.'},
+      ],
+      adult: [
+        {name:'Cetirizine 10mg (antihistamine)', dose:'1 tablet at night', note:'Reduces runny nose, sneezing. May cause drowsiness.'},
+        {name:'Pseudoephedrine nasal decongestant', dose:'60mg every 4–6 hrs (max 3 days)', note:'Avoid if you have hypertension.'},
+        {name:'Vitamin C 500mg', dose:'1 tablet daily for 7 days', note:'Boosts immune response.'},
+        {name:'Steam inhalation + Vicks', dose:'10 mins, 2x daily', note:'Excellent for nasal congestion.'},
+      ],
+      senior: [
+        {name:'Cetirizine 5mg (half dose)', dose:'Half tablet at night', note:'Full dose may cause confusion in elderly. Start low.'},
+        {name:'Saline nasal spray', dose:'2 sprays each nostril, 3x daily', note:'Safest decongestant option for seniors.'},
+        {name:'Warm fluids (soup, herbal tea)', dose:'4–6 cups daily', note:'Relieves congestion and prevents dehydration.'},
+      ]
+    },
+    headache: {
+      child: [
+        {name:'Paracetamol Syrup (for pain)', dose:'10–15 mg/kg, max every 4 hrs', note:'Ensure child is hydrated first — dehydration is common cause.'},
+        {name:'Cold compress on forehead', dose:'10–15 mins intervals', note:'Effective for tension headache.'},
+        {name:'Rest in dark quiet room', dose:'30–60 minutes', note:'Screen time is common trigger. Limit device use.'},
+      ],
+      adult: [
+        {name:'Ibuprofen 400mg', dose:'1 tablet with food every 6–8 hrs', note:'Best for tension and migraine headache.'},
+        {name:'Paracetamol 500mg + Caffeine combo', dose:'1–2 tablets every 4–6 hrs', note:'Saridon/Combiflam type — effective for cluster headaches.'},
+        {name:'Sumatriptan 50mg (migraine specific)', dose:'1 tablet at onset, repeat after 2hrs if needed', note:'Only for diagnosed migraine. Prescription needed.'},
+        {name:'Dark room rest + cold compress', dose:'20–30 minutes', note:'Most effective first line for migraine attacks.'},
+      ],
+      senior: [
+        {name:'Paracetamol 500mg (preferred)', dose:'1 tablet every 6 hrs (max 2g/day)', note:'Safest option. Avoid aspirin due to bleeding risk.'},
+        {name:'Check blood pressure first', dose:'—', note:'Headache in seniors can indicate high BP. Check BP immediately.'},
+        {name:'Hydration check', dose:'8–10 glasses water daily', note:'Dehydration is very common cause of headache in elderly.'},
+      ]
+    },
+    stomachpain: {
+      child: [
+        {name:'ORS (Oral Rehydration Solution)', dose:'Small sips every 5 mins', note:'Essential if vomiting or diarrhea. Prevents dehydration.'},
+        {name:'Domperidone syrup (anti-nausea)', dose:'0.25 mg/kg 3x daily before meals', note:'Only give if vomiting frequently. Consult doctor first.'},
+        {name:'BRAT Diet', dose:'Banana, Rice, Applesauce, Toast — for 24 hrs', note:'Gentle on stomach. Avoid dairy and oily food.'},
+      ],
+      adult: [
+        {name:'Pantoprazole 40mg (acidity)', dose:'1 tablet before breakfast', note:'For gastric pain, acid reflux. Empty stomach dose.'},
+        {name:'Domperidone 10mg (nausea)', dose:'1 tablet 3x daily before meals', note:'Reduces nausea and vomiting.'},
+        {name:'ORS + Electrolytes', dose:'1–2 litres daily', note:'If diarrhea or vomiting present.'},
+        {name:'Metronidazole 400mg (infection)', dose:'1 tablet 3x daily for 5 days with food', note:'For bacterial stomach infection. Avoid alcohol.'},
+      ],
+      senior: [
+        {name:'Pantoprazole 20mg (lower dose)', dose:'1 tablet before breakfast', note:'Seniors need lower dose. Higher risk of C.diff with long-term use.'},
+        {name:'ORS sachets', dose:'1 sachet per litre water, sip throughout day', note:'Critical — elderly dehydrate faster.'},
+        {name:'Avoid NSAIDs for stomach pain', dose:'—', note:'NSAIDs worsen gastric issues in 45+ patients significantly.'},
+      ]
+    },
+    cough: {
+      child: [
+        {name:'Honey + Ginger juice', dose:'1 tsp honey + few drops ginger juice, 2x daily (age 2+)', note:'Proven natural cough remedy for children.'},
+        {name:'Ambroxol syrup (expectorant)', dose:'1.2–1.6 mg/kg 2–3 times daily', note:'Helps loosen mucus. Good for productive cough.'},
+        {name:'Steam inhalation (supervised)', dose:'5–10 mins, 3x daily', note:'Relieves chest congestion. Always supervise.'},
+      ],
+      adult: [
+        {name:'Dextromethorphan 15mg (dry cough)', dose:'1 tablet every 6–8 hrs', note:'For dry irritating cough. Avoid in asthmatics.'},
+        {name:'Ambroxol 30mg (wet cough)', dose:'1 tablet 3x daily after food', note:'Loosens phlegm — for productive cough.'},
+        {name:'Levosalbutamol inhaler (if wheezing)', dose:'2 puffs every 4–6 hrs', note:'For cough with wheezing. See doctor if persists.'},
+        {name:'Tulsi + Ginger + Honey tea', dose:'2–3 cups daily', note:'Excellent natural remedy with anti-inflammatory benefits.'},
+      ],
+      senior: [
+        {name:'Guaifenesin 200mg (expectorant)', dose:'1 tablet with full glass water, 4x daily', note:'Safest expectorant for seniors. Drink extra water.'},
+        {name:'Avoid codeine-based cough syrups', dose:'—', note:'High risk of drowsiness, falls, constipation in elderly.'},
+        {name:'Salbutamol inhaler (if needed)', dose:'As prescribed', note:'For cough with bronchospasm. Doctor consultation needed.'},
+      ]
+    },
+    bp: {
+      child: ['High BP in children needs immediate doctor consultation. Do not self-medicate.'],
+      adult: [
+        {name:'Amlodipine 5mg', dose:'1 tablet daily (morning)', note:'First-line calcium channel blocker. Common for hypertension.'},
+        {name:'Telmisartan 40mg', dose:'1 tablet daily', note:'ARB — good if diabetic too. Take same time every day.'},
+        {name:'Lifestyle: DASH diet', dose:'Low sodium (<2g/day), high potassium foods', note:'Bananas, spinach, sweet potato are excellent.'},
+        {name:'Regular exercise', dose:'30 mins brisk walk, 5 days/week', note:'Can reduce BP by 5–10 mmHg.'},
+      ],
+      senior: [
+        {name:'Amlodipine 2.5–5mg (start low)', dose:'Half tablet initially, titrate slowly', note:'Seniors need slow dose increase to avoid dizziness and falls.'},
+        {name:'Indapamide 1.25mg (diuretic)', dose:'1 tablet in morning', note:'Thiazide-like diuretic — well tolerated in seniors.'},
+        {name:'Monitor BP twice daily', dose:'Morning before meds + Evening after activity', note:'Keep BP log. Target: <140/90 for seniors.'},
+        {name:'Avoid abrupt BP drops', dose:'—', note:'Hypotension (dizzy on standing) is serious risk in elderly — fall hazard.'},
+      ]
+    }
+  };
+
+  // ── HEALTH TIPS DATABASE ────────────────────────────────────────────────────
+  const HEALTH_TIPS = {
+    child: [
+      '🥛 Children aged 4–10 need 2–3 cups of milk or calcium-rich food daily for bone development.',
+      '😴 Children need 9–12 hours of sleep per night for proper brain development.',
+      '🏃 At least 60 minutes of active play daily prevents childhood obesity.',
+      '💧 Children should drink 5–7 glasses of water daily — remind them regularly.',
+      '🍎 5 servings of fruits and vegetables daily boost immunity significantly.',
+      '📱 Limit screen time to 1–2 hrs/day to prevent eye strain and sleep problems.',
+      '🦷 Brush teeth twice daily — dental health directly impacts overall immunity.',
+      '🧴 Wash hands before eating and after toilet — prevents 80% of common infections.',
+      '🌞 20–30 mins of outdoor sunlight daily for natural Vitamin D production.',
+      '🧠 Reading and puzzles support cognitive development equally to physical activity.',
+    ],
+    adult: [
+      '💊 Take medicines at the same time daily — consistency improves effectiveness by 40%.',
+      '🏋️ 150 mins of moderate exercise per week reduces heart disease risk by 35%.',
+      '💧 Drink 8–10 glasses of water daily — most adults are chronically mildly dehydrated.',
+      '😴 7–9 hours of sleep is essential — sleep debt accumulates and affects immunity.',
+      '🧘 10 minutes of deep breathing or meditation daily reduces cortisol by 20%.',
+      '🥗 Mediterranean diet (olive oil, fish, legumes, greens) is clinically proven to add 4+ years of life.',
+      '🩺 Get a full health checkup once a year even if you feel healthy.',
+      '🚭 Quitting smoking reduces heart attack risk by 50% within just one year.',
+      '🍺 Limit alcohol: max 1 drink/day for women, 2 for men. Liver needs recovery time.',
+      '☀️ Apply SPF 30+ sunscreen daily — reduces skin cancer risk by 40–50%.',
+      '🦷 Floss daily — gum disease is directly linked to heart disease.',
+      '📊 Check BP monthly if you are above 30 — hypertension is the "silent killer".',
+    ],
+    senior: [
+      '💊 Keep a medicine schedule chart — seniors take avg. 5+ medications, timing matters critically.',
+      '🦴 Calcium 1200mg + Vitamin D3 800IU daily is essential to prevent fractures after 45.',
+      '🚶 Walk 30 minutes daily — even slow walking reduces dementia risk by 30%.',
+      '💧 Drink water even when not thirsty — thirst sensation decreases with age.',
+      '🩺 Annual blood tests: HbA1c, lipids, kidney function, thyroid — all change with age.',
+      '🏠 Remove fall hazards at home — slippers, rugs, poor lighting. Falls are #1 injury cause in seniors.',
+      '🧠 Stay socially active — loneliness increases dementia and depression risk significantly.',
+      '🫀 Know your numbers: BP <140/90, Blood sugar fasting <126 mg/dL, BMI <27.',
+      '🦷 Dental visits twice yearly — dry mouth (common in seniors) increases cavity risk.',
+      '👁️ Annual eye exam — glaucoma and macular degeneration are common and treatable if caught early.',
+      '📵 Avoid sleeping pills without doctor advice — high fall risk in elderly.',
+      '🌿 Turmeric milk at night reduces joint inflammation naturally.',
+    ]
+  };
+
+  const lastVitals = JSON.parse(localStorage.getItem('vg_vitals_history')||localStorage.getItem('vg_Health_history')||'[]')[0]?.Health || {};
+  const vitalsCtx = lastVitals.temperature
+    ? `Last recorded vitals — Temp:${lastVitals.temperature}°C, BP:${Math.round(lastVitals.systolic||0)}/${Math.round(lastVitals.diastolic||0)}mmHg, HR:${Math.round(lastVitals.heartRate||0)}bpm, O2:${Math.round(lastVitals.oxygen||0)}%, Glucose:${Math.round(lastVitals.glucose||0)}mg/dL`
+    : 'No vitals recorded yet.';
+
+  const chatHistory = [];
+  function now(){return new Date().toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'});}
+
+  function getMedicineAdvice(symptomKey){
+    const db=MEDICINE_DB[symptomKey];
+    if(!db||Array.isArray(db[0]))return '';
+    const meds=db[ageGroup]||[];
+    if(!meds.length)return '';
+    let html=`<div class="med-card"><h4>💊 Recommended Medicines for your age group (${ageBadge.textContent}):</h4>`;
+    meds.forEach(m=>{
+      html+=`<div class="med-item"><div><strong>${m.name}</strong><br/><span style="color:var(--accent);font-size:12px;">Dose: ${m.dose}</span><br/><span style="color:var(--muted);font-size:12px;">⚠️ ${m.note}</span></div></div>`;
+    });
+    html+=`<div style="margin-top:10px;padding:8px;background:rgba(255,71,87,0.08);border-radius:8px;font-size:12px;color:var(--danger);">⚕️ This is general guidance only. Always consult a licensed doctor before taking medicines.</div></div>`;
+    return html;
+  }
+
+  function getRandomTip(){
+    const tips=HEALTH_TIPS[ageGroup]||HEALTH_TIPS.adult;
+    return tips[Math.floor(Math.random()*tips.length)];
+  }
+
+  function addMsg(role, html){
+    const area=document.getElementById('chatArea');
+    const isUser=role==='user';
+    const initial=(session?.firstName||'U')[0].toUpperCase();
+    const div=document.createElement('div');
+    div.className=`msg-row ${isUser?'user':''}`;
+    div.innerHTML=`
+      <div class="msg-avatar ${isUser?'user-av':'ai-av'}">${isUser?initial:'🤖'}</div>
+      <div style="flex:1;">
+        <div class="bubble ${isUser?'user':'ai'}">${html}</div>
+        <div class="msg-time">${now()}</div>
+      </div>`;
+    area.appendChild(div);
+    area.scrollTop=area.scrollHeight;
+    chatHistory.push({role,content:html.replace(/<[^>]*>/g,' ')});
+    if(role==='assistant') speak(html.replace(/<[^>]*>/g,' ').substring(0,300));
+  }
+
+  function showTyping(){
+    const area=document.getElementById('chatArea');
+    const div=document.createElement('div');
+    div.className='msg-row';div.id='typingBubble';
+    div.innerHTML=`<div class="msg-avatar ai-av">🤖</div><div class="bubble typing"><div class="typing-dot"></div><div class="typing-dot"></div><div class="typing-dot"></div></div>`;
+    area.appendChild(div);area.scrollTop=area.scrollHeight;
+  }
+  function removeTyping(){document.getElementById('typingBubble')?.remove();}
+
+  async function sendMsg(){
+    const input=document.getElementById('msgInput');
+    const text=input.value.trim();
+    if(!text)return;
+    input.value='';
+    addMsg('user',text);
+    showTyping();
+
+    // Detect symptom for local medicine DB
+    const q=text.toLowerCase();
+    let symptomKey='';
+    if(q.includes('fever')||q.includes('temperature')||q.includes('bukhar'))symptomKey='fever';
+    else if(q.includes('cold')||q.includes('flu')||q.includes('runny nose'))symptomKey='cold';
+    else if(q.includes('headache')||q.includes('head pain')||q.includes('migraine'))symptomKey='headache';
+    else if(q.includes('stomach')||q.includes('vomit')||q.includes('nausea')||q.includes('diarrhea')||q.includes('loose'))symptomKey='stomachpain';
+    else if(q.includes('cough')||q.includes('throat'))symptomKey='cough';
+    else if(q.includes('blood pressure')||q.includes(' bp '))symptomKey='bp';
+
+    const msgs=chatHistory.slice(-8).map(m=>({role:m.role==='user'?'user':'assistant',content:m.content}));
+    msgs.push({role:'user',content:text});
+
+    try{
+      const res=await fetch('https://api.anthropic.com/v1/messages',{
+        method:'POST',
+        headers:{'Content-Type':'application/json'},
+        body:JSON.stringify({
+          model:'claude-sonnet-4-20250514',
+          max_tokens:600,
+          system:`You are Dr. HealthGuard, an empathetic AI health assistant. Patient: ${session?.firstName} ${session?.lastName}, Age: ${userAge} (${ageGroup}), Blood Group: ${session?.blood}. ${vitalsCtx}. 
+          
+          Give specific, compassionate advice. For medicines, acknowledge you will provide age-appropriate recommendations. Always mention when to see a doctor. Keep under 120 words. End with one health tip relevant to their age group (${ageGroup}). 
+          
+          Age-specific note: ${ageGroup==='child'?'This is a child (4-10 yrs). Use safe, gentle, low-dose recommendations.':ageGroup==='senior'?'This is a senior (45+ yrs). Avoid NSAIDs where possible, highlight fall risks, kidney/liver concerns.':'This is an adult (12-45 yrs). Standard dosing applies.'}`,
+          messages:msgs
+        })
+      });
+      const data=await res.json();
+      removeTyping();
+      const reply=data.content?.[0]?.text||'I\'m here to help! Let me give you some guidance.';
+      const medHtml=getMedicineAdvice(symptomKey);
+      addMsg('assistant',reply.replace(/\n/g,'<br/>')+medHtml);
+    }catch(e){
+      removeTyping();
+      addMsg('assistant',localAI(text,symptomKey));
+    }
+  }
+
+  function localAI(q,symptomKey){
+    q=q.toLowerCase();
+    let reply='';
+    if(symptomKey==='fever'){
+      reply=`🌡️ <strong>Fever Management for ${ageBadge.textContent}:</strong><br/>
+      • Stay in a cool room, wear light clothing<br/>
+      • Drink plenty of fluids (water, ORS, coconut water)<br/>
+      • Use cold compress on forehead<br/>
+      • If fever exceeds 39.5°C or lasts more than 3 days — see a doctor immediately<br/><br/>
+      💡 Tip: ${getRandomTip()}`;
+    } else if(symptomKey==='cold'){
+      reply=`🤧 <strong>Cold & Flu Care for ${ageBadge.textContent}:</strong><br/>
+      • Steam inhalation 2–3 times daily<br/>
+      • Gargle with warm salt water (adults)<br/>
+      • Honey + ginger tea soothes throat<br/>
+      • Rest is the #1 medicine — your immune system works best during sleep<br/><br/>
+      💡 Tip: ${getRandomTip()}`;
+    } else if(symptomKey==='headache'){
+      reply=`🤕 <strong>Headache Relief for ${ageBadge.textContent}:</strong><br/>
+      • Check if you are dehydrated — drink 2 glasses of water first<br/>
+      • Rest in a dark, quiet room<br/>
+      • Cold or warm compress on forehead/neck<br/>
+      • Reduce screen brightness and take breaks<br/><br/>
+      💡 Tip: ${getRandomTip()}`;
+    } else if(symptomKey==='stomachpain'){
+      reply=`🤢 <strong>Stomach Care for ${ageBadge.textContent}:</strong><br/>
+      • Fast for 2–4 hours, then try bland food (rice, banana, toast)<br/>
+      • Sip ORS or electrolyte drink slowly<br/>
+      • Avoid dairy, spicy, and oily foods for 24 hrs<br/>
+      • If vomiting blood or severe pain — go to ER immediately<br/><br/>
+      💡 Tip: ${getRandomTip()}`;
+    } else if(symptomKey==='cough'){
+      reply=`😷 <strong>Cough Relief for ${ageBadge.textContent}:</strong><br/>
+      • Steam inhalation with a few drops of eucalyptus oil<br/>
+      • Honey + warm water (very effective)<br/>
+      • Stay well hydrated — thin mucus naturally<br/>
+      • If coughing blood or difficulty breathing — see doctor immediately<br/><br/>
+      💡 Tip: ${getRandomTip()}`;
+    } else {
+      reply=`Hello ${session?.firstName}! 👋 I'm Dr. HealthGuard, your AI health assistant.<br/>
+      I can help you with:<br/>
+      • Fever, cold, cough, headache, stomach pain<br/>
+      • Blood pressure and diabetes guidance<br/>
+      • Age-appropriate medicine recommendations<br/>
+      • Diet and lifestyle health tips<br/><br/>
+      <em>For emergencies, call <strong>112</strong> or visit nearest hospital. 🏥</em><br/><br/>
+      💡 Daily Tip: ${getRandomTip()}`;
+    }
+    return reply+getMedicineAdvice(symptomKey);
+  }
+
+  function quickAsk(q){
+    document.getElementById('msgInput').value=q;
+    sendMsg();
+  }
+
+  // ── VOICE / MIC (FIXED) ───────────────────────────────────────────────────
+  let micActive=false;
+  let micRec=null;
+
+  function speak(text){
+    if(!('speechSynthesis' in window))return;
+    const clean=text.replace(/<[^>]*>/g,' ').replace(/\s+/g,' ').trim().substring(0,280);
+    const u=new SpeechSynthesisUtterance(clean);
+    u.rate=0.92;u.pitch=1.05;u.lang='en-US';
+    window.speechSynthesis.cancel();
+    window.speechSynthesis.speak(u);
+  }
+
+  function toggleMic(){
+    const btn=document.getElementById('micBtn');
+    const status=document.getElementById('voiceStatus');
+
+    if(!('webkitSpeechRecognition' in window||'SpeechRecognition' in window)){
+      status.textContent='❌ Voice not supported. Please use Chrome or Edge browser.';
+      status.className='voice-status';return;
+    }
+
+    if(micActive){
+      micActive=false;
+      micRec&&micRec.stop();
+      btn.classList.remove('listening');
+      btn.textContent='🎙️';
+      status.textContent='🎙️ Click the mic button and speak your symptoms';
+      status.className='voice-status';
+      return;
+    }
+
+    micActive=true;
+    btn.classList.add('listening');
+    btn.textContent='🔴';
+    status.textContent='🔴 Listening… speak your symptoms clearly';
+    status.className='voice-status listening';
+
+    const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+    micRec=new SR();
+    micRec.continuous=false;
+    micRec.interimResults=true;
+    micRec.lang='en-US';
+
+    micRec.onresult=e=>{
+      let interim='';let final='';
+      for(let i=e.resultIndex;i<e.results.length;i++){
+        if(e.results[i].isFinal)final+=e.results[i][0].transcript;
+        else interim+=e.results[i][0].transcript;
+      }
+      if(interim){
+        status.textContent='🎤 Hearing: "'+interim+'"';
+        status.className='voice-status listening';
+      }
+      if(final){
+        document.getElementById('msgInput').value=final;
+        status.textContent='✅ Heard: "'+final+'" — sending…';
+        status.className='voice-status heard';
+      }
+    };
+
+    micRec.onend=()=>{
+      micActive=false;
+      btn.classList.remove('listening');
+      btn.textContent='🎙️';
+      const val=document.getElementById('msgInput').value.trim();
+      if(val){
+        status.textContent='✅ Voice captured — answering…';
+        status.className='voice-status heard';
+        setTimeout(sendMsg,300);
+      } else {
+        status.textContent='🎙️ Nothing heard. Click mic and try again.';
+        status.className='voice-status';
+      }
+    };
+
+    micRec.onerror=e=>{
+      micActive=false;
+      btn.classList.remove('listening');
+      btn.textContent='🎙️';
+      if(e.error==='not-allowed'){
+        status.textContent='❌ Microphone permission denied. Allow mic in browser settings.';
+      } else {
+        status.textContent='❌ Error: '+e.error+'. Try again.';
+      }
+      status.className='voice-status';
+    };
+
+    try{micRec.start();}
+    catch(err){
+      micActive=false;
+      btn.classList.remove('listening');
+      btn.textContent='🎙️';
+      status.textContent='❌ Could not start mic: '+err.message;
+      status.className='voice-status';
+    }
+  }
+
+  // Welcome message
+  const tipOfDay=getRandomTip();
+  addMsg('assistant',`Hello ${session?.firstName}! 👋 I'm <strong>Dr. HealthGuard</strong>, your AI health companion.<br/><br/>
+  I'm configured for <strong>${ageBadge.textContent}</strong> — I'll give you age-appropriate medicine recommendations and health advice.<br/><br/>
+  ${lastVitals.temperature?`📊 I can see your recent vitals — feel free to ask me about them!`:'📲 Run a health scan on the Dashboard first for personalized analysis!'}<br/><br/>
+  🎙️ <strong>Voice is enabled!</strong> Click the 🎙️ mic button and speak your symptoms.<br/><br/>
+  💡 <strong>Daily Health Tip:</strong> ${tipOfDay}<br/><br/>
+  How can I help you today?`);
+</script>
+</body>
+</html>

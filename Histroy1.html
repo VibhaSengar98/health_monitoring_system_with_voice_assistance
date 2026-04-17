@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/><meta name="viewport" content="width=device-width,initial-scale=1.0"/>
+  <title>HealthGuard — Health History</title>
+  <link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;700;800&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+  <style>
+    :root{--bg:#050d1a;--surface:#0b1628;--card:#0f1e35;--border:#1a2d4a;--accent:#00d4ff;--accent2:#00ff9d;--danger:#ff4757;--warn:#ffa502;--text:#e8f4f8;--muted:#5a7a94;}
+    *{margin:0;padding:0;box-sizing:border-box;}
+    body{font-family:'DM Sans',sans-serif;background:var(--bg);color:var(--text);min-height:100vh;display:flex;}
+    body::before{content:'';position:fixed;inset:0;background-image:linear-gradient(rgba(0,212,255,0.03) 1px,transparent 1px),linear-gradient(90deg,rgba(0,212,255,0.03) 1px,transparent 1px);background-size:60px 60px;pointer-events:none;}
+    .sidebar{position:fixed;left:0;top:0;bottom:0;width:240px;background:var(--surface);border-right:1px solid var(--border);display:flex;flex-direction:column;z-index:100;padding:28px 16px;}
+    .sidebar-logo{display:flex;align-items:center;gap:12px;padding:0 8px;margin-bottom:36px;}
+    .sidebar-logo .icon{width:42px;height:42px;background:linear-gradient(135deg,var(--accent),var(--accent2));border-radius:12px;display:flex;align-items:center;justify-content:center;font-size:20px;}
+    .sidebar-logo .name{font-family:'Syne',sans-serif;font-weight:800;font-size:18px;background:linear-gradient(135deg,var(--accent),var(--accent2));-webkit-background-clip:text;-webkit-text-fill-color:transparent;}
+    .nav-item{display:flex;align-items:center;gap:12px;padding:12px 14px;border-radius:12px;cursor:pointer;color:var(--muted);font-size:14px;font-weight:500;transition:all .2s;text-decoration:none;border:none;background:none;width:100%;}
+    .nav-item:hover{background:rgba(0,212,255,0.08);color:var(--text);}
+    .nav-item.active{background:rgba(0,212,255,0.12);color:var(--accent);border:1px solid rgba(0,212,255,0.2);}
+    .nav-group-label{font-size:10px;letter-spacing:2px;color:var(--muted);text-transform:uppercase;padding:0 8px;margin-bottom:8px;margin-top:20px;}
+    .sidebar-bottom{margin-top:auto;}
+    .user-card{background:var(--card);border:1px solid var(--border);border-radius:14px;padding:14px;display:flex;align-items:center;gap:12px;}
+    .avatar{width:38px;height:38px;border-radius:50%;background:linear-gradient(135deg,var(--accent),var(--accent2));display:flex;align-items:center;justify-content:center;font-weight:700;color:#000;font-size:15px;flex-shrink:0;}
+    .main{margin-left:240px;flex:1;padding:32px;position:relative;z-index:1;}
+    .topbar{display:flex;align-items:center;justify-content:space-between;margin-bottom:32px;}
+    .topbar h1{font-family:'Syne',sans-serif;font-size:26px;font-weight:800;}
+    .clear-btn{padding:10px 20px;border-radius:12px;border:1px solid var(--border);background:none;color:var(--danger);cursor:pointer;font-size:13px;}
+    .clear-btn:hover{background:rgba(255,71,87,0.1);}
+    .stats-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:16px;margin-bottom:28px;}
+    .stat-card{background:var(--card);border:1px solid var(--border);border-radius:18px;padding:22px;}
+    .stat-label{font-size:11px;letter-spacing:1.5px;text-transform:uppercase;color:var(--muted);margin-bottom:8px;}
+    .stat-val{font-family:'Syne',sans-serif;font-size:32px;font-weight:800;}
+    .stat-sub{font-size:12px;color:var(--muted);margin-top:4px;}
+    .history-list{display:flex;flex-direction:column;gap:12px;}
+    .hist-row{background:var(--card);border:1px solid var(--border);border-radius:16px;padding:20px;display:grid;grid-template-columns:160px 1fr auto;align-items:center;gap:20px;}
+    .hist-date{font-size:13px;}.hist-date .time{color:var(--muted);font-size:11px;margin-top:3px;}
+    .hist-vals{display:flex;gap:16px;flex-wrap:wrap;}
+    .hv{font-size:12px;display:flex;flex-direction:column;gap:2px;}
+    .hv-label{color:var(--muted);}.hv-val{font-weight:600;font-size:14px;}
+    .badge{padding:5px 12px;border-radius:50px;font-size:11px;font-weight:700;letter-spacing:0.5px;}
+    .b-normal{background:rgba(0,255,157,0.1);color:var(--accent2);}
+    .b-mild{background:rgba(255,165,2,0.1);color:var(--warn);}
+    .b-serious{background:rgba(255,71,87,0.1);color:var(--danger);}
+    .b-critical{background:rgba(255,71,87,0.2);color:var(--danger);border:1px solid var(--danger);}
+    .empty-state{text-align:center;padding:60px;color:var(--muted);}
+    .empty-state .eicon{font-size:48px;margin-bottom:16px;}
+    .empty-state p{font-size:14px;}
+    .age-tag{font-size:10px;padding:2px 8px;border-radius:50px;background:rgba(0,212,255,0.1);color:var(--accent);margin-top:4px;display:inline-block;}
+  </style>
+</head>
+<body>
+<aside class="sidebar">
+  <div class="sidebar-logo"><div class="icon">🫀</div><div class="name">HealthGuard</div></div>
+  <div class="nav-group-label">Main</div>
+  <a class="nav-item" href="Dashboard1.html"><span>📊</span> Dashboard</a>
+  <a class="nav-item" href="HealthGuard1.html"><span>💓</span> Health Monitor</a>
+  <a class="nav-item active" href="Histroy1.html"><span>📈</span> Health History</a>
+  <a class="nav-item" href="Doctor1.html"><span>🤖</span>  Doctor</a>
+  <a class="nav-item" href="login1.html">
+  <a class="nav-item" href="Profile.html"><span>👤</span> My Profile</a>
+  <a class="nav-item" href="prescription.html"><span>💊</span> Prescriptions</a>
+  <div class="sidebar-bottom">
+    <div class="user-card">
+      <div class="avatar" id="avatarInitial">D</div>
+      <div><div style="font-size:13px;font-weight:600;" id="sidebarName">Demo User</div><div style="font-size:11px;color:var(--accent2);">● Online</div></div>
+    </div>
+  </div>
+</aside>
+
+<main class="main">
+  <div class="topbar">
+    <h1>📈 Health History</h1>
+    <button class="clear-btn" onclick="clearHistory()">🗑 Clear History</button>
+  </div>
+  <div class="stats-grid" id="statsGrid"></div>
+  <div class="history-list" id="historyList"></div>
+</main>
+
+<script>
+  const session=JSON.parse(localStorage.getItem('vg_session')||'null');
+  if(!session){window.location.href='login.html';}
+  document.getElementById('sidebarName').textContent=(session?.firstName||'')+' '+(session?.lastName||'');
+  document.getElementById('avatarInitial').textContent=(session?.firstName||'D')[0].toUpperCase();
+
+  function loadHistory(){
+    // Support both key names
+    const hist=JSON.parse(localStorage.getItem('vg_vitals_history')||localStorage.getItem('vg_Health_history')||'[]');
+    const stats=document.getElementById('statsGrid');
+    const list=document.getElementById('historyList');
+    const total=hist.length;
+    const normals=hist.filter(h=>h.scenario==='normal').length;
+    const concerns=hist.filter(h=>h.scenario==='mild'||h.scenario==='serious').length;
+    const criticals=hist.filter(h=>h.scenario==='critical').length;
+
+    stats.innerHTML=`
+      <div class="stat-card"><div class="stat-label">Total Scans</div><div class="stat-val" style="color:var(--accent)">${total}</div><div class="stat-sub">All time</div></div>
+      <div class="stat-card"><div class="stat-label">Normal</div><div class="stat-val" style="color:var(--accent2)">${normals}</div><div class="stat-sub">Healthy readings</div></div>
+      <div class="stat-card"><div class="stat-label">Concerns</div><div class="stat-val" style="color:var(--warn)">${concerns}</div><div class="stat-sub">Mild/Serious</div></div>
+      <div class="stat-card"><div class="stat-label">Critical</div><div class="stat-val" style="color:var(--danger)">${criticals}</div><div class="stat-sub">Emergency alerts</div></div>`;
+
+    if(!hist.length){
+      list.innerHTML=`<div class="empty-state"><div class="eicon">📋</div><p>No health records yet.<br/>Run a health scan from the Dashboard to start tracking.</p></div>`;
+      return;
+    }
+    list.innerHTML=hist.map(h=>{
+      const d=new Date(h.date);
+      const bc={normal:'b-normal',mild:'b-mild',serious:'b-serious',critical:'b-critical'}[h.scenario]||'b-normal';
+      const bl={normal:'Normal',mild:'Mild Concern',serious:'Needs Attention',critical:'CRITICAL'}[h.scenario]||'Normal';
+      const v=h.Health||h.Healths||{};
+      const ageLabel=h.ageGroup?{child:'👶 Child',adult:'🧑 Adult',senior:'👴 Senior'}[h.ageGroup]:'';
+      return `<div class="hist-row">
+        <div class="hist-date">
+          <div>${d.toLocaleDateString()}</div>
+          <div class="time">${d.toLocaleTimeString()}</div>
+          ${ageLabel?`<div class="age-tag">${ageLabel}</div>`:''}
+        </div>
+        <div class="hist-vals">
+          <div class="hv"><span class="hv-label">Temp</span><span class="hv-val">${(v.temperature||0).toFixed(1)}°C</span></div>
+          <div class="hv"><span class="hv-label">BP</span><span class="hv-val">${Math.round(v.systolic||0)}/${Math.round(v.diastolic||0)}</span></div>
+          <div class="hv"><span class="hv-label">HR</span><span class="hv-val">${Math.round(v.heartRate||0)} bpm</span></div>
+          <div class="hv"><span class="hv-label">O₂</span><span class="hv-val">${Math.round(v.oxygen||0)}%</span></div>
+          <div class="hv"><span class="hv-label">Glucose</span><span class="hv-val">${Math.round(v.glucose||0)} mg/dL</span></div>
+        </div>
+        <div class="badge ${bc}">${bl}</div>
+      </div>`;
+    }).join('');
+  }
+
+  function clearHistory(){
+    if(confirm('Clear all health history?')){
+      localStorage.removeItem('vg_vitals_history');
+      localStorage.removeItem('vg_Health_history');
+      loadHistory();
+    }
+  }
+  loadHistory();
+</script>
+</body>
+</html>

@@ -1,0 +1,652 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>HealthGuard — Dashboard</title>
+  <link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Sans:ital,wght@0,300;0,400;0,500;1,300&display=swap" rel="stylesheet">
+  <<script>
+window.onload = function(){
+
+  // ✅ Session check (fixed)
+  const session = JSON.parse(localStorage.getItem('vg_session') || 'null');
+
+  if(!session){
+    window.location.href = "login.html";
+    return;
+  }
+
+  // ✅ Your existing code continues below safely
+};
+</script>
+  <style>
+    :root{--bg:#050d1a;--surface:#0b1628;--card:#0f1e35;--card2:#0d1b30;--border:#1a2d4a;--accent:#00d4ff;--accent2:#00ff9d;--danger:#ff4757;--warn:#ffa502;--info:#a29bfe;--text:#e8f4f8;--muted:#5a7a94;--glow:0 0 30px rgba(0,212,255,0.25);}
+    *{margin:0;padding:0;box-sizing:border-box;}
+    body{font-family:'DM Sans',sans-serif;background:var(--bg);color:var(--text);min-height:100vh;overflow-x:hidden;}
+    body::before{content:'';position:fixed;inset:0;background-image:linear-gradient(rgba(0,212,255,0.03) 1px,transparent 1px),linear-gradient(90deg,rgba(0,212,255,0.03) 1px,transparent 1px);background-size:60px 60px;pointer-events:none;z-index:0;}
+    .sidebar{position:fixed;left:0;top:0;bottom:0;width:240px;background:var(--surface);border-right:1px solid var(--border);display:flex;flex-direction:column;z-index:100;padding:28px 16px;}
+    .sidebar-logo{display:flex;align-items:center;gap:12px;padding:0 8px;margin-bottom:36px;}
+    .sidebar-logo .icon{width:42px;height:42px;background:linear-gradient(135deg,var(--accent),var(--accent2));border-radius:12px;display:flex;align-items:center;justify-content:center;font-size:20px;flex-shrink:0;}
+    .sidebar-logo .name{font-family:'Syne',sans-serif;font-weight:800;font-size:18px;background:linear-gradient(135deg,var(--accent),var(--accent2));-webkit-background-clip:text;-webkit-text-fill-color:transparent;}
+    .nav-group-label{font-size:10px;letter-spacing:2px;color:var(--muted);text-transform:uppercase;padding:0 8px;margin-bottom:8px;margin-top:20px;}
+    .nav-item{display:flex;align-items:center;gap:12px;padding:12px 14px;border-radius:12px;cursor:pointer;color:var(--muted);font-size:14px;font-weight:500;transition:all .2s;text-decoration:none;border:none;background:none;width:100%;}
+    .nav-item:hover{background:rgba(0,212,255,0.08);color:var(--text);}
+    .nav-item.active{background:rgba(0,212,255,0.12);color:var(--accent);border:1px solid rgba(0,212,255,0.2);}
+    .sidebar-bottom{margin-top:auto;}
+    .user-card{background:var(--card);border:1px solid var(--border);border-radius:14px;padding:14px;display:flex;align-items:center;gap:12px;}
+    .avatar{width:38px;height:38px;border-radius:50%;background:linear-gradient(135deg,var(--accent),var(--accent2));display:flex;align-items:center;justify-content:center;font-weight:700;color:#000;font-size:15px;flex-shrink:0;}
+    .main{margin-left:240px;min-height:100vh;position:relative;z-index:1;}
+    .topbar{position:sticky;top:0;z-index:50;background:rgba(5,13,26,0.9);backdrop-filter:blur(20px);border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;padding:16px 32px;}
+    .topbar h1{font-family:'Syne',sans-serif;font-size:20px;font-weight:700;}
+    .topbar-right{display:flex;align-items:center;gap:12px;}
+    .voice-btn{display:flex;align-items:center;gap:8px;padding:10px 18px;border-radius:50px;border:1px solid var(--border);background:var(--card);color:var(--text);font-family:'DM Sans',sans-serif;font-size:13px;font-weight:500;cursor:pointer;transition:all .3s;}
+    .voice-btn:hover,.voice-btn.listening{background:rgba(0,212,255,0.1);border-color:var(--accent);color:var(--accent);}
+    .voice-btn.listening .dot{background:var(--danger);animation:blink .8s infinite;}
+    .dot{width:8px;height:8px;border-radius:50%;background:var(--accent);transition:background .3s;}
+    @keyframes blink{0%,100%{opacity:1}50%{opacity:0}}
+    .status-pill{padding:6px 14px;border-radius:50px;font-size:12px;font-weight:600;letter-spacing:0.5px;}
+    .status-normal{background:rgba(0,255,157,0.1);color:var(--accent2);border:1px solid rgba(0,255,157,0.3);}
+    .status-warning{background:rgba(255,165,2,0.1);color:var(--warn);border:1px solid rgba(255,165,2,0.3);}
+    .status-danger{background:rgba(255,71,87,0.1);color:var(--danger);border:1px solid rgba(255,71,87,0.3);}
+    .content{padding:32px;}
+    .healths-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:16px;margin-bottom:28px;}
+    .health-card{background:var(--card);border:1px solid var(--border);border-radius:20px;padding:24px;cursor:pointer;transition:all .3s;position:relative;overflow:hidden;}
+    .health-card:hover{transform:translateY(-3px);box-shadow:0 20px 40px rgba(0,0,0,0.3);}
+    .health-icon{font-size:28px;margin-bottom:12px;}
+    .health-label{font-size:11px;letter-spacing:1.5px;text-transform:uppercase;color:var(--muted);margin-bottom:8px;}
+    .health-value{font-family:'Syne',sans-serif;font-size:36px;font-weight:800;line-height:1;}
+    .health-unit{font-size:13px;color:var(--muted);font-family:'DM Sans',sans-serif;font-weight:400;margin-left:4px;}
+    .health-status{display:inline-block;font-size:11px;font-weight:600;margin-top:10px;padding:3px 10px;border-radius:50px;}
+    .vs-normal{background:rgba(0,255,157,0.1);color:var(--accent2);}
+    .vs-warning{background:rgba(255,165,2,0.1);color:var(--warn);}
+    .vs-danger{background:rgba(255,71,87,0.1);color:var(--danger);}
+    .dash-grid{display:grid;grid-template-columns:1fr 380px;gap:20px;}
+    @media(max-width:1100px){.dash-grid{grid-template-columns:1fr;}}
+    .chart-card{background:var(--card);border:1px solid var(--border);border-radius:20px;padding:28px;}
+    .card-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:24px;}
+    .card-title{font-family:'Syne',sans-serif;font-size:17px;font-weight:700;}
+    .chart-tabs{display:flex;gap:6px;}
+    .ctab{padding:6px 14px;border-radius:8px;border:1px solid var(--border);background:none;color:var(--muted);font-size:12px;cursor:pointer;transition:all .2s;}
+    .ctab.active{background:var(--accent);color:#000;border-color:var(--accent);font-weight:600;}
+    canvas{width:100%;max-height:200px;}
+    .ai-panel{display:flex;flex-direction:column;gap:16px;}
+    .ai-card{background:var(--card);border:1px solid var(--border);border-radius:20px;padding:24px;flex:1;}
+    .chat-msgs{height:260px;overflow-y:auto;display:flex;flex-direction:column;gap:10px;margin-bottom:16px;padding-right:4px;}
+    .chat-msgs::-webkit-scrollbar{width:4px;}
+    .chat-msgs::-webkit-scrollbar-thumb{background:var(--border);border-radius:4px;}
+    .msg{max-width:85%;padding:12px 16px;border-radius:16px;font-size:13px;line-height:1.5;}
+    .msg.ai{background:var(--surface);border:1px solid var(--border);align-self:flex-start;border-bottom-left-radius:4px;}
+    .msg.user{background:linear-gradient(135deg,var(--accent),var(--accent2));color:#000;align-self:flex-end;border-bottom-right-radius:4px;font-weight:500;}
+    .chat-input-row{display:flex;gap:8px;align-items:center;}
+    .chat-input{flex:1;background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:12px 16px;color:var(--text);font-family:'DM Sans',sans-serif;font-size:13px;outline:none;}
+    .chat-input:focus{border-color:var(--accent);}
+    .send-btn,.mic-btn{width:42px;height:42px;border-radius:12px;border:none;cursor:pointer;display:flex;align-items:center;justify-content:center;font-size:18px;transition:all .2s;}
+    .send-btn{background:linear-gradient(135deg,var(--accent),var(--accent2));color:#000;}
+    .send-btn:hover{transform:scale(1.05);}
+    .mic-btn{background:var(--surface);border:1px solid var(--border);color:var(--accent);}
+    .mic-btn.active{background:rgba(255,71,87,0.15);border-color:var(--danger);color:var(--danger);animation:micpulse 1s infinite;}
+    @keyframes micpulse{0%,100%{box-shadow:0 0 0 0 rgba(255,71,87,0.3)}50%{box-shadow:0 0 0 8px rgba(255,71,87,0)}}
+    .alert-item{display:flex;align-items:flex-start;gap:12px;padding:14px;border-radius:14px;margin-bottom:8px;font-size:13px;line-height:1.5;}
+    .alert-item.tip{background:rgba(0,255,157,0.06);border:1px solid rgba(0,255,157,0.2);}
+    .alert-item.warn{background:rgba(255,165,2,0.06);border:1px solid rgba(255,165,2,0.2);}
+    .alert-item.danger{background:rgba(255,71,87,0.06);border:1px solid rgba(255,71,87,0.2);}
+    .alert-item .aicon{font-size:20px;flex-shrink:0;margin-top:2px;}
+    .modal-overlay{display:none;position:fixed;inset:0;background:rgba(0,0,0,.8);backdrop-filter:blur(10px);z-index:1000;align-items:center;justify-content:center;}
+    .modal-overlay.open{display:flex;}
+    .modal{background:var(--card);border:1px solid var(--border);border-radius:24px;padding:32px;width:560px;max-width:95vw;}
+    .modal-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:24px;}
+    .modal-title{font-family:'Syne',sans-serif;font-size:20px;font-weight:700;}
+    .close-btn{background:none;border:none;color:var(--muted);font-size:22px;cursor:pointer;}
+    .video-area{background:var(--surface);border-radius:16px;aspect-ratio:16/9;display:flex;align-items:center;justify-content:center;flex-direction:column;gap:12px;margin-bottom:20px;border:1px solid var(--border);}
+    .video-area p{color:var(--muted);font-size:14px;}
+    .vc-controls{display:flex;gap:12px;justify-content:center;}
+    .vc-btn{padding:12px 24px;border-radius:12px;border:none;cursor:pointer;font-family:'DM Sans',sans-serif;font-weight:600;font-size:14px;transition:all .2s;}
+    .vc-start{background:var(--accent2);color:#000;}
+    .vc-end{background:var(--danger);color:#fff;}
+    .scan-btn{width:100%;padding:14px;border-radius:14px;background:linear-gradient(135deg,rgba(0,212,255,0.1),rgba(0,255,157,0.1));border:1px solid var(--accent);color:var(--accent);font-family:'Syne',sans-serif;font-weight:700;font-size:14px;cursor:pointer;transition:all .3s;letter-spacing:0.5px;}
+    .scan-btn:hover{background:linear-gradient(135deg,rgba(0,212,255,0.2),rgba(0,255,157,0.2));box-shadow:var(--glow);}
+    .scan-anim{text-align:center;padding:20px;display:none;}
+    .scan-ring{width:80px;height:80px;border-radius:50%;border:3px solid transparent;border-top-color:var(--accent);border-right-color:var(--accent2);animation:spin 1s linear infinite;margin:0 auto 12px;}
+    @keyframes spin{to{transform:rotate(360deg)}}
+    .voice-overlay{display:none;position:fixed;bottom:30px;left:50%;transform:translateX(-50%);background:var(--card);border:1px solid var(--accent);border-radius:50px;padding:16px 28px;z-index:500;align-items:center;gap:16px;box-shadow:0 20px 60px rgba(0,212,255,0.3);}
+    .voice-overlay.show{display:flex;}
+    .voice-waves{display:flex;align-items:center;gap:4px;}
+    .wave{width:4px;border-radius:4px;background:var(--accent);animation:wave 0.8s ease-in-out infinite;}
+    .wave:nth-child(1){height:12px;}.wave:nth-child(2){height:24px;animation-delay:.1s;}.wave:nth-child(3){height:18px;animation-delay:.2s;}.wave:nth-child(4){height:30px;animation-delay:.3s;}.wave:nth-child(5){height:18px;animation-delay:.4s;}.wave:nth-child(6){height:24px;animation-delay:.5s;}.wave:nth-child(7){height:12px;animation-delay:.6s;}
+    @keyframes wave{0%,100%{transform:scaleY(1)}50%{transform:scaleY(0.3)}}
+    .voice-text{font-size:14px;font-weight:500;}
+    .section-title{font-family:'Syne',sans-serif;font-size:18px;font-weight:700;margin-bottom:16px;}
+    .age-info-bar{background:rgba(0,212,255,0.05);border:1px solid rgba(0,212,255,0.2);border-radius:14px;padding:12px 20px;margin-bottom:20px;display:flex;align-items:center;gap:12px;font-size:13px;}
+    .logout-btn{padding:8px 16px;border-radius:10px;border:1px solid var(--border);background:none;color:var(--danger);cursor:pointer;font-size:12px;}
+    .logout-btn:hover{background:rgba(255,71,87,0.1);}
+  </style>
+</head>
+<body>
+<aside class="sidebar">
+  <div class="sidebar-logo"><div class="icon">🫀</div><div class="name">HealthGuard</div></div>
+  <div class="nav-group-label">Main</div>
+  <a class="nav-item active" href="Dashboard1.html"><span>📊</span> Dashboard</a>
+  <a class="nav-item" href="HealthGuard1.html"><span>💓</span> Health Monitor</a>
+  <a class="nav-item" href="Histroy1.html"><span>📈</span> Health History</a>
+  <a class="nav-item" href="Doctor1.html"><span>🤖</span> Doctor</a>
+  <a class="nav-item" href="login1.html"><span>
+  <a class="nav-item" href="Profile.html"><span>👤</span> My Profile</a>
+  <a class="nav-item" href="prescription.html"><span>💊</span> Prescriptions</a>
+  <div class="nav-group-label">Care</div>
+  <a class="nav-item" href="#" onclick="openVideo()"><span>📹</span> Video Consult</a>
+  <div class="sidebar-bottom">
+    <div class="user-card">
+      <div class="avatar" id="avatarInitial">D</div>
+      <div>
+        <div style="font-size:13px;font-weight:600;" id="sidebarName">Demo User</div>
+        <div style="font-size:11px;color:var(--accent2);">● Online</div>
+      </div>
+    </div>
+    <button class="logout-btn" style="width:100%;margin-top:10px;" onclick="doLogout()">🚪 Logout</button>
+  </div>
+</aside>
+
+<main class="main">
+  <div class="topbar">
+    <h1>Health Dashboard</h1>
+    <div class="topbar-right">
+      <span id="agePillTop" style="font-size:12px;padding:5px 12px;border-radius:50px;border:1px solid var(--border);background:var(--card);color:var(--muted);">Loading…</span>
+      <div class="status-pill status-normal" id="overallStatus">● All Normal</div>
+      <button class="voice-btn" id="voiceToggle" onclick="toggleVoice()">
+        <div class="dot"></div>
+        <span id="voiceBtnTxt">🎙️ Voice Mode</span>
+      </button>
+    </div>
+  </div>
+
+  <div class="content">
+    <div class="age-info-bar" id="ageInfoBar">
+      <span style="font-size:20px;">👤</span>
+      <span id="ageInfoText">Loading patient info…</span>
+    </div>
+
+    <div style="margin-bottom:24px;">
+      <button class="scan-btn" onclick="runScan()">🔬 Scan Vitals Now — Real-Time Analysis</button>
+      <div class="scan-anim" id="scanAnim">
+        <div class="scan-ring"></div>
+        <div style="color:var(--accent);font-size:14px;font-weight:600;" id="scanTxt">Analyzing vitals…</div>
+      </div>
+    </div>
+
+    <div class="section-title">📊 Live Vital Signs</div>
+    <div class="healths-grid">
+      <div class="health-card">
+        <div class="health-icon">🌡️</div>
+        <div class="health-label">Temperature</div>
+        <div><span class="health-value" id="tempVal">--</span><span class="health-unit">°C</span></div>
+        <div class="health-status vs-normal" id="tempSt">Scanning…</div>
+      </div>
+      <div class="health-card">
+        <div class="health-icon">🩸</div>
+        <div class="health-label">Blood Pressure</div>
+        <div><span class="health-value" id="bpVal" style="font-size:28px">--/--</span><span class="health-unit">mmHg</span></div>
+        <div class="health-status vs-normal" id="bpSt">Scanning…</div>
+      </div>
+      <div class="health-card">
+        <div class="health-icon">💓</div>
+        <div class="health-label">Heart Rate</div>
+        <div><span class="health-value" id="hrVal">--</span><span class="health-unit">bpm</span></div>
+        <div class="health-status vs-normal" id="hrSt">Scanning…</div>
+      </div>
+      <div class="health-card">
+        <div class="health-icon">💨</div>
+        <div class="health-label">Oxygen Level</div>
+        <div><span class="health-value" id="oxyVal">--</span><span class="health-unit">%</span></div>
+        <div class="health-status vs-normal" id="oxySt">Scanning…</div>
+      </div>
+      <div class="health-card">
+        <div class="health-icon">🍬</div>
+        <div class="health-label">Blood Glucose</div>
+        <div><span class="health-value" id="glucVal">--</span><span class="health-unit">mg/dL</span></div>
+        <div class="health-status vs-normal" id="glucSt">Scanning…</div>
+      </div>
+      <div class="health-card">
+        <div class="health-icon">🌬️</div>
+        <div class="health-label">Respiration</div>
+        <div><span class="health-value" id="respVal">--</span><span class="health-unit">br/min</span></div>
+        <div class="health-status vs-normal" id="respSt">Scanning…</div>
+      </div>
+    </div>
+
+    <div class="dash-grid">
+      <div style="display:flex;flex-direction:column;gap:20px;">
+        <div class="chart-card">
+          <div class="card-header">
+            <div class="card-title">Vital Trends</div>
+            <div class="chart-tabs">
+              <button class="ctab active" onclick="switchChart('hr',this)">Heart Rate</button>
+              <button class="ctab" onclick="switchChart('temp',this)">Temp</button>
+              <button class="ctab" onclick="switchChart('oxy',this)">O₂</button>
+            </div>
+          </div>
+          <canvas id="trendChart" height="200"></canvas>
+        </div>
+        <div class="chart-card">
+          <div class="card-header">
+            <div class="card-title">🔔 Health Alerts & Tips</div>
+            <div id="alertCount" style="font-size:12px;color:var(--muted);">Run a scan first</div>
+          </div>
+          <div id="alertsBox">
+            <div class="alert-item tip"><div class="aicon">💡</div><div>Run a vital scan to get personalized health alerts and tips for your age group.</div></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="ai-panel">
+        <div class="ai-card">
+          <div class="card-header">
+            <div class="card-title">🤖 Health Assistant</div>
+            <div style="font-size:11px;color:var(--accent2);">● Live</div>
+          </div>
+          <div class="chat-msgs" id="chatMsgs">
+            <div class="msg ai">Hello! I'm your health assistant. Run a vital scan or ask me anything about your health. You can also use voice! 🎙️</div>
+          </div>
+          <div style="font-size:11px;color:var(--muted);margin-bottom:6px;" id="micStatus">Click 🎙️ to speak</div>
+          <div class="chat-input-row">
+            <button class="mic-btn" id="chatMicBtn" onclick="toggleChatMic()">🎙️</button>
+            <input class="chat-input" id="chatInput" placeholder="Ask about your health…" onkeydown="if(event.key==='Enter')sendChat()"/>
+            <button class="send-btn" onclick="sendChat()">➤</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</main>
+
+<!-- VIDEO MODAL -->
+<div class="modal-overlay" id="videoModal">
+  <div class="modal">
+    <div class="modal-header">
+      <div class="modal-title">📹 Video Consultation</div>
+      <button class="close-btn" onclick="closeVideo()">×</button>
+    </div>
+    <div id="doctorList"></div>
+    <div class="video-area" id="videoArea">
+      <div style="font-size:48px;">👨‍⚕️</div>
+      <p>Click "Start Call" to connect with a doctor</p>
+    </div>
+    <div class="vc-controls">
+      <button class="vc-btn vc-start" onclick="startCall()">📹 Start Call</button>
+      <button class="vc-btn vc-end" id="endCallBtn" style="display:none" onclick="endCall()">📵 End Call</button>
+      <button class="vc-btn" style="background:var(--surface);color:var(--muted);border:1px solid var(--border);" onclick="closeVideo()">Close</button>
+    </div>
+  </div>
+</div>
+
+<!-- VOICE OVERLAY -->
+<div class="voice-overlay" id="voiceOverlay">
+  <div class="voice-waves">
+    <div class="wave"></div><div class="wave"></div><div class="wave"></div>
+    <div class="wave"></div><div class="wave"></div><div class="wave"></div><div class="wave"></div>
+  </div>
+  <div class="voice-text" id="voiceTranscript">Listening… say "scan", "doctor", or ask anything</div>
+</div>
+
+<script>
+  // ── Session ───────────────────────────────────────────────────────────────
+  const session=JSON.parse(localStorage.getItem('vg_session')||'null');
+  if(!session){window.location.href='login.html';}
+  document.getElementById('sidebarName').textContent=(session?.firstName||'')+' '+(session?.lastName||'');
+  document.getElementById('avatarInitial').textContent=(session?.firstName||'D')[0].toUpperCase();
+
+  const userAge=parseInt(session?.age||25);
+  let ageGroup='adult';
+  let agePillText='';
+  if(userAge>=4&&userAge<=10){ageGroup='child';agePillText='👶 Child (4–10 yrs)';}
+  else if(userAge>=12&&userAge<=45){ageGroup='adult';agePillText='🧑 Adult (12–45 yrs)';}
+  else{ageGroup='senior';agePillText='👴 Senior (45+ yrs)';}
+  document.getElementById('agePillTop').textContent=agePillText;
+  document.getElementById('ageInfoText').textContent=
+    `Welcome ${session?.firstName}! You are registered as ${agePillText}. Health recommendations and medicine dosages are customized for your age group.`;
+
+  function doLogout(){
+    localStorage.removeItem('vg_session');
+    window.location.href='login.html';
+  }
+
+  // ── Age-specific normal ranges ─────────────────────────────────────────────
+  const RANGES={
+    child:{tempMax:37.5,tempHigh:38.5,hrMin:70,hrMax:120,bpSysMax:110,bpSysHigh:120,oxyMin:96,glucMax:100,glucHigh:140},
+    adult:{tempMax:37.2,tempHigh:38.5,hrMin:60,hrMax:100,bpSysMax:120,bpSysHigh:140,oxyMin:95,glucMax:110,glucHigh:200},
+    senior:{tempMax:37.0,tempHigh:38.0,hrMin:55,hrMax:95,bpSysMax:130,bpSysHigh:150,oxyMin:94,glucMax:110,glucHigh:180}
+  };
+  const R=RANGES[ageGroup];
+
+  // ── Vitals State ──────────────────────────────────────────────────────────
+  let vitals={temperature:36.6,systolic:120,diastolic:80,heartRate:72,oxygen:98,glucose:90,respiration:16};
+  const vHistory={hr:[],temp:[],oxy:[]};
+  let chart=null;
+
+  // ── Scan ──────────────────────────────────────────────────────────────────
+  function runScan(){
+    document.querySelector('.scan-btn').style.display='none';
+    const anim=document.getElementById('scanAnim');
+    anim.style.display='block';
+    const steps=['Reading temperature sensor…','Analyzing blood pressure…','Measuring heart rate…','Checking oxygen saturation…','Testing blood glucose…','Calculating respiration…','Finalizing analysis…'];
+    let i=0;
+    const iv=setInterval(()=>{
+      document.getElementById('scanTxt').textContent=steps[i]||'Complete!';
+      i++;
+      if(i>=steps.length){
+        clearInterval(iv);
+        setTimeout(()=>{
+          anim.style.display='none';
+          document.querySelector('.scan-btn').style.display='block';
+          generateVitals();
+        },600);
+      }
+    },500);
+  }
+
+  function generateVitals(){
+    // Age-appropriate values
+    if(ageGroup==='child'){
+      vitals={
+        temperature:36.2+Math.random()*2.2,
+        systolic:90+Math.random()*30,
+        diastolic:55+Math.random()*20,
+        heartRate:80+Math.random()*40,
+        oxygen:96+Math.random()*4,
+        glucose:70+Math.random()*60,
+        respiration:18+Math.random()*8
+      };
+    } else if(ageGroup==='senior'){
+      vitals={
+        temperature:35.8+Math.random()*2.5,
+        systolic:115+Math.random()*50,
+        diastolic:70+Math.random()*25,
+        heartRate:58+Math.random()*40,
+        oxygen:92+Math.random()*8,
+        glucose:85+Math.random()*100,
+        respiration:14+Math.random()*8
+      };
+    } else {
+      vitals={
+        temperature:35.8+Math.random()*3,
+        systolic:100+Math.random()*60,
+        diastolic:65+Math.random()*30,
+        heartRate:55+Math.random()*60,
+        oxygen:93+Math.random()*7,
+        glucose:70+Math.random()*120,
+        respiration:12+Math.random()*10
+      };
+    }
+    updateDisplay();
+    vHistory.hr.push(+vitals.heartRate.toFixed(0));
+    vHistory.temp.push(+vitals.temperature.toFixed(1));
+    vHistory.oxy.push(+vitals.oxygen.toFixed(0));
+    if(vHistory.hr.length>12){vHistory.hr.shift();vHistory.temp.shift();vHistory.oxy.shift();}
+    updateChart();
+    updateAlerts();
+    saveHistory();
+    speak(`Scan complete. Temperature ${vitals.temperature.toFixed(1)} degrees. Heart rate ${Math.round(vitals.heartRate)} beats per minute. Oxygen ${Math.round(vitals.oxygen)} percent. ${vitals.temperature>R.tempHigh?'Fever detected. Please rest and stay hydrated.':'All vitals look normal.'}`);
+  }
+
+  function getStatus(key,val){
+    if(key==='temp'){if(val<=R.tempMax)return['Normal','vs-normal'];if(val<=R.tempHigh)return['Elevated','vs-warning'];return['High Fever','vs-danger'];}
+    if(key==='hr'){if(val>=R.hrMin&&val<=R.hrMax)return['Normal','vs-normal'];if(val>=R.hrMin-10&&val<=R.hrMax+15)return['Mild Concern','vs-warning'];return['Abnormal','vs-danger'];}
+    if(key==='oxy'){if(val>=R.oxyMin)return['Normal','vs-normal'];if(val>=90)return['Low','vs-warning'];return['Critical','vs-danger'];}
+    if(key==='sys'){if(val<=R.bpSysMax)return['Normal','vs-normal'];if(val<=R.bpSysHigh)return['Elevated','vs-warning'];return['High','vs-danger'];}
+    if(key==='gluc'){if(val<=R.glucMax)return['Normal','vs-normal'];if(val<=R.glucHigh)return['Elevated','vs-warning'];return['High','vs-danger'];}
+    return['Normal','vs-normal'];
+  }
+
+  function updateDisplay(){
+    const [tL,tC]=getStatus('temp',vitals.temperature);
+    const [hL,hC]=getStatus('hr',vitals.heartRate);
+    const [oL,oC]=getStatus('oxy',vitals.oxygen);
+    const [bL,bC]=getStatus('sys',vitals.systolic);
+    const [gL,gC]=getStatus('gluc',vitals.glucose);
+    document.getElementById('tempVal').textContent=vitals.temperature.toFixed(1);
+    document.getElementById('tempSt').textContent=tL;document.getElementById('tempSt').className='health-status '+tC;
+    document.getElementById('bpVal').textContent=Math.round(vitals.systolic)+'/'+Math.round(vitals.diastolic);
+    document.getElementById('bpSt').textContent=bL;document.getElementById('bpSt').className='health-status '+bC;
+    document.getElementById('hrVal').textContent=Math.round(vitals.heartRate);
+    document.getElementById('hrSt').textContent=hL;document.getElementById('hrSt').className='health-status '+hC;
+    document.getElementById('oxyVal').textContent=Math.round(vitals.oxygen);
+    document.getElementById('oxySt').textContent=oL;document.getElementById('oxySt').className='health-status '+oC;
+    document.getElementById('glucVal').textContent=Math.round(vitals.glucose);
+    document.getElementById('glucSt').textContent=gL;document.getElementById('glucSt').className='health-status '+gC;
+    document.getElementById('respVal').textContent=Math.round(vitals.respiration);
+    document.getElementById('respSt').textContent='Normal';document.getElementById('respSt').className='health-status vs-normal';
+
+    const hasWarn=[tC,hC,oC,bC,gC].some(c=>c!=='vs-normal');
+    const hasDanger=[tC,hC,oC,bC,gC].some(c=>c==='vs-danger');
+    const pill=document.getElementById('overallStatus');
+    if(hasDanger){pill.textContent='⚠️ Needs Attention';pill.className='status-pill status-danger';}
+    else if(hasWarn){pill.textContent='● Mild Concern';pill.className='status-pill status-warning';}
+    else{pill.textContent='● All Normal';pill.className='status-pill status-normal';}
+  }
+
+  // ── Health Alerts (age-specific expanded tips) ────────────────────────────
+  const TIPS_BY_AGE={
+    child:[
+      {type:'tip',icon:'🧴',msg:'Children should wash hands before meals and after toilet — prevents 80% of infections.'},
+      {type:'tip',icon:'😴',msg:'Kids aged 4–10 need 9–12 hours of sleep every night for healthy brain development.'},
+      {type:'tip',icon:'🥛',msg:'2–3 cups of milk or dairy daily provides essential calcium for growing bones.'},
+      {type:'tip',icon:'🌞',msg:'20–30 minutes outdoor play daily provides natural Vitamin D and boosts immunity.'},
+      {type:'tip',icon:'📱',msg:'Limit screen time to 1–2 hours/day to prevent eye strain and sleep problems.'},
+      {type:'tip',icon:'🍎',msg:'Give 5 portions of fruits & vegetables daily — colorful plates = stronger immunity.'},
+    ],
+    adult:[
+      {type:'tip',icon:'💧',msg:'Drink 8–10 glasses of water daily. Most headaches and fatigue are caused by mild dehydration.'},
+      {type:'tip',icon:'🏋️',msg:'150 minutes of moderate exercise per week reduces heart disease risk by 35%.'},
+      {type:'tip',icon:'😴',msg:'7–9 hours of sleep resets immunity, hormones, and mental health every night.'},
+      {type:'tip',icon:'🥗',msg:'Mediterranean diet (olive oil, fish, greens, legumes) is proven to add 4+ years to life.'},
+      {type:'tip',icon:'🩺',msg:'Annual health checkup catches 90% of silent diseases early when they are still treatable.'},
+      {type:'tip',icon:'🧘',msg:'10 minutes of deep breathing or meditation daily reduces cortisol (stress hormone) by 20%.'},
+      {type:'tip',icon:'🚭',msg:'Quitting smoking reduces heart attack risk by 50% within just one year.'},
+      {type:'tip',icon:'☀️',msg:'SPF 30+ sunscreen daily reduces skin cancer risk by 40–50%. Apply even on cloudy days.'},
+    ],
+    senior:[
+      {type:'tip',icon:'🦴',msg:'Take Calcium 1200mg + Vitamin D3 800IU daily to prevent fractures — critical after age 45.'},
+      {type:'tip',icon:'💧',msg:'Drink water even when not thirsty — thirst sensation decreases significantly with age.'},
+      {type:'tip',icon:'🚶',msg:'A 30-minute daily walk reduces dementia risk by 30% and strengthens heart and lungs.'},
+      {type:'tip',icon:'🏠',msg:'Remove home fall hazards (loose rugs, poor lighting). Falls are the #1 injury cause in seniors.'},
+      {type:'tip',icon:'💊',msg:'Keep a written medicine schedule — seniors average 5+ medications and timing matters critically.'},
+      {type:'tip',icon:'🧠',msg:'Stay socially active — regular social interaction reduces dementia and depression risk by 40%.'},
+      {type:'tip',icon:'🩺',msg:'Annual tests needed: HbA1c, lipids, kidney function, thyroid, eye exam, bone density.'},
+      {type:'tip',icon:'🌿',msg:'Turmeric + warm milk at night reduces joint inflammation — safe natural anti-inflammatory.'},
+    ]
+  };
+
+  function updateAlerts(){
+    const box=document.getElementById('alertsBox');
+    const v=vitals;
+    const alerts=[];
+    if(v.temperature>R.tempHigh)alerts.push({type:'danger',icon:'🌡️',msg:`High fever detected (${v.temperature.toFixed(1)}°C). Rest immediately, drink fluids. ${ageGroup==='child'?'Give Paracetamol syrup 10–15mg/kg.':ageGroup==='senior'?'Take Paracetamol 500mg — avoid ibuprofen.':'Take Paracetamol 500mg every 4–6 hrs.'}`});
+    else if(v.temperature>R.tempMax)alerts.push({type:'warn',icon:'🌡️',msg:`Slightly elevated temperature (${v.temperature.toFixed(1)}°C). Stay hydrated and monitor closely.`});
+    if(v.systolic>R.bpSysHigh)alerts.push({type:'danger',icon:'🩸',msg:`High blood pressure (${Math.round(v.systolic)}/${Math.round(v.diastolic)} mmHg). ${ageGroup==='senior'?'Sit down, rest, and call your doctor.':'Reduce sodium intake. See a doctor if persistent.'}`});
+    if(v.oxygen<R.oxyMin)alerts.push({type:'danger',icon:'💨',msg:`Low oxygen (${Math.round(v.oxygen)}%). ${ageGroup==='senior'?'Sit upright, breathe slowly. Call doctor immediately.':'Practice deep breathing. Seek medical help if below 90%.'}`});
+    if(v.heartRate>R.hrMax)alerts.push({type:'warn',icon:'💓',msg:`Heart rate elevated (${Math.round(v.heartRate)} bpm). Rest for 5 minutes and recheck.`});
+    if(v.glucose>R.glucHigh)alerts.push({type:'warn',icon:'🍬',msg:`Blood glucose elevated (${Math.round(v.glucose)} mg/dL). ${ageGroup==='child'?'Consult paediatrician immediately.':'Avoid sugary foods. Consult doctor if this persists.'}`});
+
+    // Add age-specific tips
+    const ageTips=TIPS_BY_AGE[ageGroup]||TIPS_BY_AGE.adult;
+    const shuffled=[...ageTips].sort(()=>Math.random()-.5).slice(0,3);
+    alerts.push(...shuffled);
+
+    document.getElementById('alertCount').textContent=`${alerts.filter(a=>a.type!=='tip').length} alerts`;
+    box.innerHTML=alerts.map(a=>`<div class="alert-item ${a.type}"><div class="aicon">${a.icon}</div><div>${a.msg}</div></div>`).join('');
+  }
+
+  // ── Chart ─────────────────────────────────────────────────────────────────
+  let chartMode='hr';
+  function updateChart(){
+    const ctx=document.getElementById('trendChart');
+    const labels=vHistory.hr.map((_,i)=>`Scan ${i+1}`);
+    const data=chartMode==='hr'?vHistory.hr:chartMode==='temp'?vHistory.temp:vHistory.oxy;
+    const color=chartMode==='hr'?'#ff4757':chartMode==='temp'?'#ffa502':'#00d4ff';
+    if(chart)chart.destroy();
+    chart=new Chart(ctx,{type:'line',data:{labels,datasets:[{data,borderColor:color,backgroundColor:color+'22',tension:.4,fill:true,pointRadius:4,pointBackgroundColor:color}]},options:{responsive:true,plugins:{legend:{display:false}},scales:{x:{grid:{color:'rgba(255,255,255,.05)'},ticks:{color:'#5a7a94',font:{size:11}}},y:{grid:{color:'rgba(255,255,255,.05)'},ticks:{color:'#5a7a94',font:{size:11}}}}}});
+  }
+  function switchChart(m,btn){chartMode=m;document.querySelectorAll('.ctab').forEach(b=>b.classList.remove('active'));btn.classList.add('active');updateChart();}
+
+  // ── AI Chat (Dashboard) ───────────────────────────────────────────────────
+  function addAIMessage(text){
+    const msgs=document.getElementById('chatMsgs');
+    const d=document.createElement('div');d.className='msg ai';d.innerHTML=text;
+    msgs.appendChild(d);msgs.scrollTop=msgs.scrollHeight;
+    speak(text.replace(/<[^>]*>/g,' ').substring(0,200));
+  }
+
+  async function sendChat(){
+    const input=document.getElementById('chatInput');
+    const text=input.value.trim();if(!text)return;input.value='';
+    const msgs=document.getElementById('chatMsgs');
+    const ud=document.createElement('div');ud.className='msg user';ud.textContent=text;msgs.appendChild(ud);msgs.scrollTop=msgs.scrollHeight;
+
+    const vitalsCtxStr=vitals.temperature!==36.6?`Current vitals: Temp ${vitals.temperature.toFixed(1)}°C, BP ${Math.round(vitals.systolic)}/${Math.round(vitals.diastolic)}, HR ${Math.round(vitals.heartRate)}bpm, O2 ${Math.round(vitals.oxygen)}%, Glucose ${Math.round(vitals.glucose)}mg/dL`:'No scan done yet.';
+
+    try{
+      const res=await fetch('https://api.anthropic.com/v1/messages',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({
+        model:'claude-sonnet-4-20250514',max_tokens:300,
+        system:`You are a health assistant for ${session?.firstName}, age ${userAge} (${ageGroup}). ${vitalsCtxStr}. Give brief, age-appropriate health advice in under 80 words. For medicines always note age-appropriate dosing.`,
+        messages:[{role:'user',content:text}]
+      })});
+      const data=await res.json();
+      addAIMessage(data.content?.[0]?.text||quickLocalReply(text));
+    }catch(e){addAIMessage(quickLocalReply(text));}
+  }
+
+  function quickLocalReply(q){
+    q=q.toLowerCase();
+    if(q.includes('fever')||q.includes('temperature'))return ageGroup==='child'?'🌡️ For child fever: Paracetamol syrup 10–15mg/kg every 4–6 hrs. Cool compress on forehead. Keep child hydrated. If above 39.5°C or lasting 3+ days — see doctor.':ageGroup==='senior'?'🌡️ Take Paracetamol 500mg every 6–8 hrs. Avoid Ibuprofen. Drink ORS. If fever exceeds 38.5°C or lasts 2+ days, visit doctor immediately.':'🌡️ Take Paracetamol 500mg every 4–6 hrs. Drink plenty of fluids. Rest. If above 39.5°C or lasting 3 days — consult a doctor.';
+    if(q.includes('headache'))return '🤕 Rest in a dark room. Cold compress on forehead. Drink 2 glasses of water first — dehydration is a common cause. '+((ageGroup==='child')?'Paracetamol syrup 10mg/kg if needed.':'Paracetamol 500mg if needed.');
+    if(q.includes('blood pressure')||q.includes('bp'))return '🩸 Normal BP: 120/80 mmHg. '+((ageGroup==='senior')?'For seniors, target <140/90. Avoid salt, stay calm, sit before measuring.':'Reduce salt intake, exercise regularly, avoid stress.');
+    if(q.includes('cough'))return '😷 Steam inhalation 3x daily. Honey + warm water. Stay hydrated. '+((ageGroup==='child')?'Ambroxol syrup if productive cough. Never give adult cough syrups to children.':ageGroup==='senior'?'Guaifenesin expectorant is safest. Avoid codeine-based syrups.':'Dextromethorphan for dry cough, Ambroxol for wet cough.');
+    if(q.includes('hello')||q.includes('hi'))return `Hello ${session?.firstName}! 👋 I'm your health assistant. Your current vitals are ${vitals.temperature!==36.6?`Temp: ${vitals.temperature.toFixed(1)}°C, HR: ${Math.round(vitals.heartRate)}bpm`:'not yet scanned'}. How can I help?`;
+    return `Based on your profile (${agePillText}), I'll give you age-appropriate advice. For detailed guidance, visit the AI Doctor page. ${vitals.heartRate&&Math.round(vitals.heartRate)!==72?`Your heart rate is ${Math.round(vitals.heartRate)} bpm.`:'Run a scan for personalized analysis.'}`;
+  }
+
+  // ── Voice (FIXED) ─────────────────────────────────────────────────────────
+  let voiceActive=false;let voiceRec=null;
+
+  function speak(text){
+    if(!('speechSynthesis' in window))return;
+    const clean=text.replace(/<[^>]*>/g,' ').replace(/\s+/g,' ').trim().substring(0,250);
+    const u=new SpeechSynthesisUtterance(clean);
+    u.rate=0.92;u.pitch=1.05;u.lang='en-US';
+    window.speechSynthesis.cancel();
+    window.speechSynthesis.speak(u);
+  }
+
+  function toggleVoice(){
+    const btn=document.getElementById('voiceToggle');
+    const overlay=document.getElementById('voiceOverlay');
+    if(!('webkitSpeechRecognition' in window||'SpeechRecognition' in window)){alert('Voice not supported. Please use Chrome browser.');return;}
+    voiceActive=!voiceActive;
+    btn.classList.toggle('listening',voiceActive);
+    document.getElementById('voiceBtnTxt').textContent=voiceActive?'🔴 Listening…':'🎙️ Voice Mode';
+    overlay.classList.toggle('show',voiceActive);
+    if(voiceActive){
+      const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+      voiceRec=new SR();
+      voiceRec.continuous=true;
+      voiceRec.interimResults=true;
+      voiceRec.lang='en-US';
+      voiceRec.onresult=e=>{
+        let t=Array.from(e.results).map(r=>r[0].transcript).join(' ').toLowerCase();
+        document.getElementById('voiceTranscript').textContent='Heard: "'+t+'"';
+        if(e.results[e.results.length-1].isFinal){processVoiceCommand(t);}
+      };
+      voiceRec.onerror=e=>{
+        if(e.error!=='no-speech'){voiceActive=false;btn.classList.remove('listening');overlay.classList.remove('show');document.getElementById('voiceBtnTxt').textContent='🎙️ Voice Mode';}
+      };
+      voiceRec.onend=()=>{if(voiceActive)try{voiceRec.start();}catch(e){}};
+      try{voiceRec.start();}catch(e){voiceActive=false;btn.classList.remove('listening');overlay.classList.remove('show');}
+    }else{voiceRec?.stop();}
+  }
+
+  function processVoiceCommand(t){
+    if(t.includes('scan')||t.includes('check')){runScan();addAIMessage('Starting vitals scan now… 🔬');}
+    else if(t.includes('doctor')||t.includes('consult')){window.location.href='Doctor.html';}
+    else if(t.includes('history')){window.location.href='History.html';}
+    else if(t.includes('logout')||t.includes('sign out')){doLogout();}
+    else if(t.includes('hello')||t.includes('hey')){addAIMessage(`Hello ${session?.firstName}! Say "scan" to check vitals, "doctor" to see the AI doctor, or ask me anything!`);}
+    else if(t.includes('fever')){document.getElementById('chatInput').value='I have fever what should I do?';sendChat();}
+    else if(t.includes('headache')){document.getElementById('chatInput').value='I have headache what should I do?';sendChat();}
+    else if(t.length>5){document.getElementById('chatInput').value=t;sendChat();}
+  }
+
+  // ── Chat Mic (FIXED) ──────────────────────────────────────────────────────
+  let chatMicActive=false;let chatMicRec=null;
+  function toggleChatMic(){
+    const btn=document.getElementById('chatMicBtn');
+    const status=document.getElementById('micStatus');
+    if(!('webkitSpeechRecognition' in window||'SpeechRecognition' in window)){status.textContent='Voice not supported. Use Chrome.';return;}
+    if(chatMicActive){chatMicActive=false;chatMicRec?.stop();btn.classList.remove('active');btn.textContent='🎙️';status.textContent='Click 🎙️ to speak';return;}
+    chatMicActive=true;btn.classList.add('active');btn.textContent='🔴';status.textContent='Listening… speak now';
+    const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+    chatMicRec=new SR();
+    chatMicRec.continuous=false;chatMicRec.interimResults=false;chatMicRec.lang='en-US';
+    chatMicRec.onresult=e=>{
+      const text=e.results[0][0].transcript;
+      document.getElementById('chatInput').value=text;
+      status.textContent='✅ Heard: "'+text+'"';
+      chatMicActive=false;btn.classList.remove('active');btn.textContent='🎙️';
+      setTimeout(sendChat,200);
+    };
+    chatMicRec.onend=()=>{chatMicActive=false;btn.classList.remove('active');btn.textContent='🎙️';if(!document.getElementById('chatInput').value)status.textContent='Click 🎙️ to speak';};
+    chatMicRec.onerror=e=>{chatMicActive=false;btn.classList.remove('active');btn.textContent='🎙️';status.textContent=e.error==='not-allowed'?'❌ Allow microphone permission':'❌ Error: '+e.error;};
+    try{chatMicRec.start();}catch(e){chatMicActive=false;btn.classList.remove('active');btn.textContent='🎙️';}
+  }
+
+  // ── Save History ──────────────────────────────────────────────────────────
+  function saveHistory(){
+    const hist=JSON.parse(localStorage.getItem('vg_vitals_history')||'[]');
+    const scenario=vitals.temperature>R.tempHigh||vitals.systolic>R.bpSysHigh?'serious':vitals.temperature>R.tempMax||vitals.oxygen<R.oxyMin?'mild':'normal';
+    hist.unshift({date:new Date().toISOString(),Health:{...vitals},scenario,ageGroup});
+    localStorage.setItem('vg_vitals_history',JSON.stringify(hist.slice(0,100)));
+    // also save under old key for compatibility
+    localStorage.setItem('vg_Health_history',JSON.stringify(hist.slice(0,100)));
+  }
+
+  // ── Video Call ────────────────────────────────────────────────────────────
+  const doctors=[{name:'Dr. Priya Sharma',spec:'General Physician',status:'Available',img:'👩‍⚕️'},{name:'Dr. Rahul Verma',spec:'Cardiologist',status:'Available',img:'👨‍⚕️'},{name:'Dr. Anika Singh',spec:'Internal Medicine',status:'Busy',img:'👩‍⚕️'}];
+  function openVideo(){
+    document.getElementById('doctorList').innerHTML='<div style="font-size:13px;color:var(--muted);margin-bottom:10px;">Available Doctors</div>'+doctors.map(d=>`<div style="display:flex;align-items:center;gap:12px;padding:12px;background:var(--surface);border-radius:12px;margin-bottom:8px;border:1px solid var(--border);"><div style="font-size:28px;">${d.img}</div><div><div style="font-size:14px;font-weight:600;">${d.name}</div><div style="font-size:12px;color:var(--muted);">${d.spec}</div></div><div style="margin-left:auto;font-size:11px;color:${d.status==='Available'?'var(--accent2)':'var(--warn)'}">● ${d.status}</div></div>`).join('');
+    document.getElementById('videoModal').classList.add('open');
+  }
+  function closeVideo(){document.getElementById('videoModal').classList.remove('open');endCall();}
+  function startCall(){
+    const va=document.getElementById('videoArea');
+    va.innerHTML=`<div style="font-size:14px;color:var(--accent);font-weight:600;animation:blink 1s infinite;">🔴 Connecting to Dr. Priya Sharma…</div>`;
+    setTimeout(()=>{
+      va.innerHTML=`<div style="font-size:48px;">👩‍⚕️</div><div style="color:var(--accent2);font-weight:600;">Dr. Priya Sharma</div><div style="font-size:13px;color:var(--muted);">General Physician — Connected</div><div style="font-size:12px;color:var(--accent);margin-top:8px;">Your vitals shared: Temp ${vitals.temperature.toFixed(1)}°C | BP ${Math.round(vitals.systolic)}/${Math.round(vitals.diastolic)} | HR ${Math.round(vitals.heartRate)}bpm</div>`;
+      document.querySelector('.vc-start').style.display='none';
+      document.getElementById('endCallBtn').style.display='block';
+      speak('Connected to Dr. Priya Sharma. Your vitals have been shared.');
+    },2000);
+  }
+  function endCall(){
+    document.getElementById('videoArea').innerHTML=`<div style="font-size:48px;">👨‍⚕️</div><p>Click "Start Call" to connect with a doctor</p>`;
+    document.querySelector('.vc-start').style.display='block';
+    document.getElementById('endCallBtn').style.display='none';
+  }
+
+  // ── Init ──────────────────────────────────────────────────────────────────
+  speak(`Welcome back ${session?.firstName}. Your health dashboard is ready. Say scan to begin analysis.`);
+  setInterval(()=>{
+    if(vHistory.hr.length>0){
+      vitals.heartRate=Math.max(R.hrMin-5,Math.min(R.hrMax+20,vitals.heartRate+(Math.random()-.5)*3));
+      vitals.oxygen=Math.max(88,Math.min(100,vitals.oxygen+(Math.random()-.5)*.5));
+      vitals.temperature=Math.max(35,Math.min(42,vitals.temperature+(Math.random()-.5)*.1));
+      vHistory.hr.push(+vitals.heartRate.toFixed(0));
+      vHistory.temp.push(+vitals.temperature.toFixed(1));
+      vHistory.oxy.push(+vitals.oxygen.toFixed(0));
+      if(vHistory.hr.length>12){vHistory.hr.shift();vHistory.temp.shift();vHistory.oxy.shift();}
+      document.getElementById('hrVal').textContent=Math.round(vitals.heartRate);
+      document.getElementById('oxyVal').textContent=Math.round(vitals.oxygen);
+      document.getElementById('tempVal').textContent=vitals.temperature.toFixed(1);
+      updateChart();
+    }
+  },10000);
+</script>
+</body>
+</html>
